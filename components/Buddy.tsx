@@ -21,82 +21,85 @@ const BUDDIES_OK: BuddyId[] = ["terra", "mallow", "blueprint", "sprout", "clover
 type Slot = { top: string; left: string; w: string; behind?: boolean };
 type Blush = { top: string; left: string; right: string; w: string };
 
-/** Head-fitted slots measured from each clay silhouette. */
+/**
+ * Per-buddy slots from clay landmarks in /fit (pupils, head width, facing).
+ * eyes → glasses/blush; head → hat/headphones/bow/leaf; side → flower/star; body → scarf/cape.
+ */
 const FIT: Record<
   BuddyId,
   Record<Exclude<AccessoryId, "blush">, Slot> & { blush: Blush }
 > = {
   mallow: {
-    hat: { top: "2%", left: "27%", w: "48%" },
-    headphones: { top: "11%", left: "16%", w: "68%" },
-    glasses: { top: "26%", left: "25%", w: "50%" },
-    bow: { top: "0%", left: "36%", w: "28%" },
-    leaf: { top: "0%", left: "38%", w: "24%" },
-    flower: { top: "15%", left: "64%", w: "16%" },
-    star: { top: "13%", left: "17%", w: "14%" },
-    scarf: { top: "54%", left: "18%", w: "64%" },
-    cape: { top: "50%", left: "6%", w: "88%", behind: true },
-    blush: { top: "36%", left: "23%", right: "23%", w: "13%" }
+    hat: { top: "-14%", left: "30%", w: "46%" },
+    headphones: { top: "2%", left: "22%", w: "58%" },
+    glasses: { top: "18.8%", left: "40.1%", w: "41.5%" },
+    bow: { top: "0%", left: "44%", w: "22%" },
+    leaf: { top: "-4%", left: "44%", w: "22%" },
+    flower: { top: "10%", left: "66%", w: "16%" },
+    star: { top: "10%", left: "36%", w: "13%" },
+    scarf: { top: "48%", left: "22%", w: "56%" },
+    cape: { top: "42%", left: "10%", w: "80%", behind: true },
+    blush: { top: "32%", left: "38%", right: "18%", w: "11%" }
   },
   terra: {
-    hat: { top: "-6%", left: "16%", w: "66%" },
-    headphones: { top: "-2%", left: "6%", w: "88%" },
-    glasses: { top: "16%", left: "22%", w: "54%" },
-    bow: { top: "-8%", left: "34%", w: "30%" },
-    leaf: { top: "-8%", left: "36%", w: "26%" },
-    flower: { top: "8%", left: "68%", w: "16%" },
-    star: { top: "6%", left: "12%", w: "14%" },
-    scarf: { top: "50%", left: "22%", w: "54%" },
-    cape: { top: "46%", left: "8%", w: "84%", behind: true },
-    blush: { top: "24%", left: "20%", right: "20%", w: "13%" }
+    hat: { top: "-18%", left: "18%", w: "62%" },
+    headphones: { top: "0%", left: "12%", w: "74%" },
+    glasses: { top: "20.4%", left: "27.6%", w: "50.5%" },
+    bow: { top: "-4%", left: "36%", w: "28%" },
+    leaf: { top: "-6%", left: "38%", w: "24%" },
+    flower: { top: "12%", left: "66%", w: "16%" },
+    star: { top: "16%", left: "22%", w: "14%" },
+    scarf: { top: "48%", left: "24%", w: "52%" },
+    cape: { top: "44%", left: "10%", w: "80%", behind: true },
+    blush: { top: "36%", left: "28%", right: "24%", w: "12%" }
   },
   blueprint: {
-    hat: { top: "2%", left: "30%", w: "40%" },
-    headphones: { top: "12%", left: "20%", w: "60%" },
-    glasses: { top: "28%", left: "28%", w: "44%" },
-    bow: { top: "0%", left: "38%", w: "24%" },
-    leaf: { top: "0%", left: "40%", w: "20%" },
-    flower: { top: "16%", left: "62%", w: "14%" },
-    star: { top: "14%", left: "22%", w: "12%" },
-    scarf: { top: "56%", left: "24%", w: "52%" },
+    hat: { top: "-8%", left: "26%", w: "48%" },
+    headphones: { top: "10%", left: "18%", w: "64%" },
+    glasses: { top: "36.1%", left: "26.2%", w: "46.7%" },
+    bow: { top: "2%", left: "36%", w: "26%" },
+    leaf: { top: "0%", left: "38%", w: "22%" },
+    flower: { top: "28%", left: "62%", w: "15%" },
+    star: { top: "28%", left: "22%", w: "13%" },
+    scarf: { top: "58%", left: "24%", w: "52%" },
     cape: { top: "50%", left: "12%", w: "76%", behind: true },
-    blush: { top: "40%", left: "26%", right: "26%", w: "11%" }
+    blush: { top: "52%", left: "26%", right: "24%", w: "11%" }
   },
   clover: {
-    hat: { top: "18%", left: "34%", w: "32%" },
-    headphones: { top: "20%", left: "18%", w: "64%" },
-    glasses: { top: "34%", left: "32%", w: "36%" },
-    bow: { top: "14%", left: "38%", w: "24%" },
-    leaf: { top: "-2%", left: "26%", w: "22%" },
-    flower: { top: "8%", left: "58%", w: "16%" },
-    star: { top: "6%", left: "18%", w: "14%" },
+    hat: { top: "8%", left: "32%", w: "36%" },
+    headphones: { top: "22%", left: "20%", w: "60%" },
+    glasses: { top: "40.1%", left: "31.4%", w: "36.2%" },
+    bow: { top: "16%", left: "34%", w: "24%" },
+    leaf: { top: "8%", left: "30%", w: "18%" },
+    flower: { top: "18%", left: "58%", w: "16%" },
+    star: { top: "14%", left: "34%", w: "11%" },
     scarf: { top: "58%", left: "24%", w: "52%" },
-    cape: { top: "52%", left: "10%", w: "80%", behind: true },
-    blush: { top: "42%", left: "26%", right: "26%", w: "11%" }
+    cape: { top: "50%", left: "12%", w: "76%", behind: true },
+    blush: { top: "52%", left: "28%", right: "26%", w: "11%" }
   },
   sage: {
-    hat: { top: "-8%", left: "32%", w: "36%" },
-    headphones: { top: "-4%", left: "22%", w: "56%" },
-    glasses: { top: "10%", left: "30%", w: "40%" },
-    bow: { top: "-10%", left: "38%", w: "24%" },
-    leaf: { top: "-10%", left: "40%", w: "20%" },
-    flower: { top: "4%", left: "60%", w: "14%" },
-    star: { top: "2%", left: "24%", w: "12%" },
-    scarf: { top: "34%", left: "28%", w: "44%" },
-    cape: { top: "30%", left: "16%", w: "68%", behind: true },
-    blush: { top: "18%", left: "30%", right: "30%", w: "10%" }
+    hat: { top: "-10%", left: "34%", w: "36%" },
+    headphones: { top: "0%", left: "28%", w: "48%" },
+    glasses: { top: "16%", left: "37.7%", w: "31.1%" },
+    bow: { top: "0%", left: "40%", w: "22%" },
+    leaf: { top: "-1%", left: "42%", w: "18%" },
+    flower: { top: "6%", left: "60%", w: "14%" },
+    star: { top: "6%", left: "32%", w: "12%" },
+    scarf: { top: "36%", left: "30%", w: "40%" },
+    cape: { top: "30%", left: "18%", w: "64%", behind: true },
+    blush: { top: "26%", left: "36%", right: "28%", w: "10%" }
   },
   sprout: {
-    hat: { top: "0%", left: "8%", w: "34%" },
-    headphones: { top: "4%", left: "0%", w: "50%" },
-    glasses: { top: "16%", left: "8%", w: "30%" },
-    bow: { top: "-4%", left: "12%", w: "24%" },
-    leaf: { top: "-4%", left: "14%", w: "22%" },
-    flower: { top: "8%", left: "30%", w: "14%" },
-    star: { top: "6%", left: "2%", w: "12%" },
-    scarf: { top: "48%", left: "6%", w: "40%" },
+    hat: { top: "8%", left: "6%", w: "30%" },
+    headphones: { top: "18%", left: "0%", w: "42%" },
+    glasses: { top: "33.1%", left: "5.9%", w: "28.6%" },
+    bow: { top: "8%", left: "16%", w: "18%" },
+    leaf: { top: "6%", left: "24%", w: "16%" },
+    flower: { top: "22%", left: "28%", w: "14%" },
+    star: { top: "24%", left: "8%", w: "11%" },
+    scarf: { top: "50%", left: "4%", w: "36%" },
     cape: { top: "40%", left: "2%", w: "70%", behind: true },
-    blush: { top: "26%", left: "12%", right: "48%", w: "10%" }
+    blush: { top: "44%", left: "8%", right: "62%", w: "10%" }
   }
 };
 

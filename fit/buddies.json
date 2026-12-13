@@ -1,0 +1,309 @@
+{
+  "blueprint": {
+    "file": "/buddies/blueprint.png",
+    "px": [
+      414,
+      414
+    ],
+    "facing": "front",
+    "bbox_pct": [
+      22.46,
+      5.8,
+      77.54,
+      96.14
+    ],
+    "crown_pct": {
+      "y": 8.7,
+      "w": 10.14,
+      "cx": 50.0
+    },
+    "hat_brim_pct": {
+      "y": 21.5
+    },
+    "eyes_pct": {
+      "left": [
+        37.4,
+        44.53
+      ],
+      "right": [
+        61.81,
+        44.53
+      ],
+      "mid": [
+        49.61,
+        44.53
+      ],
+      "gap": 24.41
+    },
+    "head_pct": {
+      "y": 44.53,
+      "left": 24.4,
+      "right": 75.12,
+      "w": 50.72,
+      "cx": 49.76
+    },
+    "ears_pct": null,
+    "body_pct": {
+      "y": 61.81,
+      "w": 52.42,
+      "cx": 49.88
+    }
+  },
+  "clover": {
+    "file": "/buddies/clover.png",
+    "px": [
+      244,
+      244
+    ],
+    "facing": "front",
+    "bbox_pct": [
+      21.72,
+      9.43,
+      78.28,
+      94.67
+    ],
+    "crown_pct": {
+      "y": 11.07,
+      "w": 10.66,
+      "cx": 40.98
+    },
+    "hat_brim_pct": {
+      "y": 20.49
+    },
+    "eyes_pct": {
+      "left": [
+        40.86,
+        46.93
+      ],
+      "right": [
+        58.19,
+        46.29
+      ],
+      "mid": [
+        49.52,
+        46.61
+      ],
+      "gap": 17.33
+    },
+    "head_pct": {
+      "y": 46.61,
+      "left": 29.92,
+      "right": 69.26,
+      "w": 39.34,
+      "cx": 49.59
+    },
+    "ears_pct": {
+      "note": "two lobes above skull",
+      "skull_y": 35.25
+    },
+    "body_pct": {
+      "y": 62.28,
+      "w": 53.28,
+      "cx": 49.59
+    }
+  },
+  "mallow": {
+    "file": "/buddies/mallow.png",
+    "px": [
+      410,
+      410
+    ],
+    "facing": "front-right",
+    "bbox_pct": [
+      13.66,
+      5.85,
+      86.59,
+      95.85
+    ],
+    "crown_pct": {
+      "y": 6.59,
+      "w": 10.24,
+      "cx": 55.85
+    },
+    "hat_brim_pct": {
+      "y": 10.24
+    },
+    "eyes_pct": {
+      "left": [
+        52.2,
+        25.57
+      ],
+      "right": [
+        69.7,
+        26.95
+      ],
+      "mid": [
+        60.95,
+        26.26
+      ],
+      "gap": 17.5
+    },
+    "head_pct": {
+      "y": 26.26,
+      "left": 30.0,
+      "right": 75.12,
+      "w": 45.12,
+      "cx": 52.56
+    },
+    "ears_pct": null,
+    "body_pct": {
+      "y": 61.65,
+      "w": 70.49,
+      "cx": 49.63
+    }
+  },
+  "sage": {
+    "file": "/buddies/sage.png",
+    "px": [
+      449,
+      449
+    ],
+    "facing": "front",
+    "bbox_pct": [
+      27.17,
+      5.35,
+      72.16,
+      96.44
+    ],
+    "crown_pct": {
+      "y": 6.01,
+      "w": 10.24,
+      "cx": 52.78
+    },
+    "hat_brim_pct": {
+      "y": 8.24
+    },
+    "eyes_pct": {
+      "left": [
+        46.7,
+        20.2
+      ],
+      "right": [
+        59.87,
+        23.09
+      ],
+      "mid": [
+        53.28,
+        21.65
+      ],
+      "gap": 13.17
+    },
+    "head_pct": {
+      "y": 21.65,
+      "left": 35.19,
+      "right": 69.04,
+      "w": 33.85,
+      "cx": 52.12
+    },
+    "ears_pct": null,
+    "body_pct": {
+      "y": 61.82,
+      "w": 42.32,
+      "cx": 48.55
+    }
+  },
+  "sprout": {
+    "file": "/buddies/sprout.png",
+    "px": [
+      373,
+      373
+    ],
+    "facing": "front-left",
+    "bbox_pct": [
+      5.9,
+      6.17,
+      93.57,
+      95.71
+    ],
+    "crown_pct": {
+      "y": 6.7,
+      "w": 12.33,
+      "cx": 49.33
+    },
+    "hat_brim_pct": {
+      "y": 12.87
+    },
+    "eyes_pct": {
+      "left": [
+        14.73,
+        38.22
+      ],
+      "right": [
+        25.75,
+        38.29
+      ],
+      "mid": [
+        20.24,
+        38.25
+      ],
+      "gap": 11.02
+    },
+    "head_pct": {
+      "note": "left face column only \u2014 not full U",
+      "y": 38.25,
+      "left": 8.0,
+      "right": 42.0,
+      "w": 34.0,
+      "cx": 20.2
+    },
+    "ears_pct": null,
+    "body_pct": {
+      "note": "left pillar at mid",
+      "y": 61.68,
+      "left": 6.4,
+      "right": 40.2,
+      "w": 33.8,
+      "cx": 23.3
+    }
+  },
+  "terra": {
+    "file": "/buddies/terra.png",
+    "px": [
+      410,
+      410
+    ],
+    "facing": "front",
+    "bbox_pct": [
+      13.66,
+      5.61,
+      85.85,
+      96.34
+    ],
+    "crown_pct": {
+      "y": 6.1,
+      "w": 11.71,
+      "cx": 58.54
+    },
+    "hat_brim_pct": {
+      "y": 9.76
+    },
+    "eyes_pct": {
+      "left": [
+        42.59,
+        32.1
+      ],
+      "right": [
+        63.21,
+        26.96
+      ],
+      "mid": [
+        52.9,
+        29.53
+      ],
+      "gap": 20.62
+    },
+    "head_pct": {
+      "y": 29.53,
+      "left": 17.07,
+      "right": 78.54,
+      "w": 61.46,
+      "cx": 47.8
+    },
+    "ears_pct": null,
+    "body_pct": {
+      "y": 61.86,
+      "w": 64.15,
+      "cx": 49.88
+    }
+  }
+}
