@@ -193,6 +193,31 @@ input[type="range"]::-webkit-slider-thumb {
 .buddy-pop-clover { animation-name: buddy-pop-clover; }
 .buddy-pop-sage { animation-name: buddy-pop-sage; }
 
+.speech-bubble {
+  position: relative;
+  display: inline-block;
+  max-width: 230px;
+  padding: 8px 14px;
+  border-radius: 18px 18px 18px 6px;
+  background: rgb(var(--c-card));
+  color: rgb(var(--c-ink));
+  font-size: 13px;
+  font-weight: 500;
+  line-height: 1.35;
+  box-shadow: 0 10px 24px rgba(40, 20, 80, 0.1);
+  text-align: left;
+}
+
+.speech-bubble:after {
+  content: "";
+  position: absolute;
+  left: 22px;
+  bottom: -7px;
+  border-width: 8px 8px 0 8px;
+  border-style: solid;
+  border-color: rgb(var(--c-card)) transparent transparent transparent;
+}
+
 .phone-scroll {
   scrollbar-width: none;
 }

@@ -18,6 +18,8 @@ export type Buddy = {
   name: string;
   role: string;
   blurb: string;
+  about: string;
+  lines: string[];
   color: string;
   accent: string;
   highlight: string;
@@ -29,6 +31,8 @@ export const BUDDIES: Buddy[] = [
     name: "Terra",
     role: "Steady",
     blurb: "Turns quiet minutes into real progress.",
+    about: "A terracotta builder. Terra doesn't cheer — they stay. Quiet hours become bricks, and bricks become a day you can stand on.",
+    lines: ["One more brick.", "Steady is a superpower.", "I'll hold the time."],
     color: "#D98963",
     accent: "#C56A3E",
     highlight: "#F0B089"
@@ -38,6 +42,8 @@ export const BUDDIES: Buddy[] = [
     name: "Mallow",
     role: "Soft",
     blurb: "Keeps your focus gentle and kind.",
+    about: "A cream pear who believes slow is still moving. Mallow sits close so focus never has to feel sharp.",
+    lines: ["Hey. We can take this soft.", "No rush. I'm here.", "Gentle still counts."],
     color: "#F3EEE6",
     accent: "#D5CBBE",
     highlight: "#FFFFFF"
@@ -47,6 +53,8 @@ export const BUDDIES: Buddy[] = [
     name: "Blueprint",
     role: "Clear",
     blurb: "Designs deep work into simple sessions.",
+    about: "A compact blue planner. Blueprint turns foggy to-dos into one small session, then another. Lists are their love language.",
+    lines: ["I already made a list.", "One box. Then we check it.", "Clear beats busy."],
     color: "#3B5BDB",
     accent: "#2A3FA8",
     highlight: "#7B93F0"
@@ -56,6 +64,8 @@ export const BUDDIES: Buddy[] = [
     name: "Sprout",
     role: "Curious",
     blurb: "Grows small habits into brighter days.",
+    about: "An orange arch with beginner's luck. Sprout treats every tiny start like a seed — a little lopsided, still growing.",
+    lines: ["Tiny steps still count!", "Ooh, shall we try?", "I grew 1% today. You?"],
     color: "#F08A3A",
     accent: "#D66A1E",
     highlight: "#FFC48A"
@@ -65,6 +75,8 @@ export const BUDDIES: Buddy[] = [
     name: "Clover",
     role: "Kind",
     blurb: "Makes rest feel like part of the work.",
+    about: "A sage bunny with a pale belly and extra patience. Clover reminds you that rest is not a glitch in the plan.",
+    lines: ["Rest is part of the work.", "Drink water, hero.", "Kind is not lazy."],
     color: "#9BBF96",
     accent: "#6A9A66",
     highlight: "#D7F0D2"
@@ -74,6 +86,8 @@ export const BUDDIES: Buddy[] = [
     name: "Sage",
     role: "Calm",
     blurb: "Notices patterns and keeps you balanced.",
+    about: "A tall lime bean who watches the week without judging it. Sage notices when you tilt, then quietly tilts you back.",
+    lines: ["Noticed that. You're doing fine.", "Breathe. Then begin.", "Balance looks like this."],
     color: "#8FCF6E",
     accent: "#5EA04A",
     highlight: "#C8ECA8"

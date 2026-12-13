@@ -295,11 +295,12 @@ function Onboarding() {
           >
             <h2 className="text-[28px] font-semibold leading-tight text-ink">Choose a Focus Buddy</h2>
             <p className="mt-2 text-sm text-muted">They’ll sit with you during sessions. You can change later.</p>
-            <div className="mt-5 flex justify-center">
-              <Buddy id={avatar} size={150} mood="happy" breathing />
+            <div className="mt-4 flex flex-col items-center">
+              <p className="speech-bubble mb-2">{getBuddy(avatar).lines[0]}</p>
+              <Buddy id={avatar} size={140} mood="happy" breathing />
             </div>
             <p className="mt-1 text-center text-lg font-semibold">{getBuddy(avatar).name}</p>
-            <p className="text-center text-sm text-muted">{getBuddy(avatar).blurb}</p>
+            <p className="text-center text-sm text-muted">{getBuddy(avatar).about}</p>
             <div className="mt-4 grid grid-cols-3 gap-2.5">
               {BUDDIES.map((b) => (
                 <button
@@ -648,18 +649,40 @@ function ProfileScreen() {
   const [draft, setDraft] = useState(name);
   const [shopTone, setShopTone] = useState<"all" | "cozy" | "glow" | "playful">("all");
   const shopItems = ACCESSORIES.filter((a) => shopTone === "all" || a.tone === shopTone);
+  const pal = getBuddy(avatarId);
+  const [lineI, setLineI] = useState(0);
+  const line = pal.lines[lineI % pal.lines.length];
 
   return (
     <div className="phone-scroll h-full overflow-y-auto px-5 pb-28 pt-12">
       <h1 className="text-[28px] font-semibold">Profile</h1>
       <p className="text-sm text-muted">Your buddy, your pace.</p>
 
-      <div className="mt-5 rounded-[32px] bg-gradient-to-b from-[#F6ECFF] to-card px-5 pb-5 pt-2 text-center shadow-card">
-        <Buddy id={avatarId} size={200} mood={mood} breathing accessories={equipped} className="mx-auto -mt-2" />
-        <p className="mt-2 text-xl font-semibold">{name}</p>
+      <div className="mt-5 rounded-[32px] bg-gradient-to-b from-[#F6ECFF] to-card px-5 pb-5 pt-3 text-center shadow-card">
+        <div className="mb-1 min-h-[44px]">
+          <motion.p
+            key={`${avatarId}-${lineI}`}
+            initial={{ opacity: 0, y: 6, scale: 0.96 }}
+            animate={{ opacity: 1, y: 0, scale: 1 }}
+            className="speech-bubble"
+          >
+            {line}
+          </motion.p>
+        </div>
+        <Buddy
+          id={avatarId}
+          size={188}
+          mood={mood}
+          breathing
+          accessories={equipped}
+          className="mx-auto"
+          onSpeak={() => setLineI((n) => n + 1)}
+        />
+        <p className="mt-1 text-xl font-semibold">{name}</p>
         <p className="text-sm text-muted">
-          with {getBuddy(avatarId).name} · {getBuddy(avatarId).role}
+          with {pal.name} · {pal.role}
         </p>
+        <p className="mx-auto mt-2 max-w-[280px] text-[12px] leading-relaxed text-ink/65">{pal.about}</p>
         <div className="mt-4 grid grid-cols-3 gap-2">
           <div className="rounded-2xl bg-card py-3">
             <p className="text-lg font-semibold">{streak}</p>
@@ -940,7 +963,17 @@ function TimerScreen() {
       <div className="relative mx-auto mt-6 grid place-items-center" style={{ width: 260, height: 260 }}>
         <div className="pulse-ring absolute h-[240px] w-[240px] rounded-full border-[18px] border-white/50" />
         <div className="pulse-ring absolute h-[200px] w-[200px] rounded-full border-[14px] border-[#F6D7B8]/70" style={{ animationDelay: "0.7s" }} />
-        <Buddy id={avatarId} size={168} mood="calm" breathing={running} accessories={equipped} />
+        <Buddy
+          id={avatarId}
+          size={168}
+          mood="calm"
+          breathing={running}
+          accessories={equipped}
+          onSpeak={() => {
+            const lines = getBuddy(avatarId).lines;
+            setCue(lines[Math.floor(Math.random() * lines.length)]);
+          }}
+        />
       </div>
 
       <div className="mt-2 text-center">
