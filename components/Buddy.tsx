@@ -18,75 +18,95 @@ type Props = {
 
 const BUDDIES_OK: BuddyId[] = ["terra", "mallow", "blueprint", "sprout", "clover", "sage"];
 
-type Slot = { top: string; left: string; w: string; rotate?: number; behind?: boolean };
+type Slot = { top: string; left: string; w: string; behind?: boolean };
+type Blush = { top: string; left: string; right: string; w: string };
 
-/** Tight wearable slots — sized to sit on the figure, not cover it. */
-const BASE: Record<Exclude<AccessoryId, "blush">, Slot> = {
-  cape: { top: "46%", left: "10%", w: "80%", behind: true },
-  hat: { top: "2%", left: "27%", w: "46%" },
-  headphones: { top: "10%", left: "14%", w: "72%" },
-  glasses: { top: "26%", left: "24%", w: "52%" },
-  bow: { top: "0%", left: "34%", w: "32%" },
-  flower: { top: "16%", left: "62%", w: "20%" },
-  star: { top: "14%", left: "16%", w: "18%" },
-  leaf: { top: "-2%", left: "36%", w: "28%" },
-  scarf: { top: "50%", left: "22%", w: "56%" }
-};
-
-const TWEAK: Partial<Record<BuddyId, Partial<Record<AccessoryId, Partial<Slot>>>>> = {
-  terra: {
-    hat: { top: "-2%", left: "26%", w: "48%" },
-    glasses: { top: "14%", left: "24%", w: "52%" },
-    headphones: { top: "2%", left: "12%", w: "76%" },
-    leaf: { top: "-6%" },
-    bow: { top: "-6%" },
-    scarf: { top: "48%" }
-  },
+/** Head-fitted slots measured from each clay silhouette. */
+const FIT: Record<
+  BuddyId,
+  Record<Exclude<AccessoryId, "blush">, Slot> & { blush: Blush }
+> = {
   mallow: {
-    hat: { top: "4%", left: "28%", w: "44%" },
-    glasses: { top: "28%", left: "26%", w: "48%" },
-    headphones: { top: "12%", left: "16%", w: "68%" },
-    leaf: { top: "2%", left: "37%", w: "26%" },
-    blush: { top: "36%" }
+    hat: { top: "2%", left: "27%", w: "48%" },
+    headphones: { top: "11%", left: "16%", w: "68%" },
+    glasses: { top: "26%", left: "25%", w: "50%" },
+    bow: { top: "0%", left: "36%", w: "28%" },
+    leaf: { top: "0%", left: "38%", w: "24%" },
+    flower: { top: "15%", left: "64%", w: "16%" },
+    star: { top: "13%", left: "17%", w: "14%" },
+    scarf: { top: "54%", left: "18%", w: "64%" },
+    cape: { top: "50%", left: "6%", w: "88%", behind: true },
+    blush: { top: "36%", left: "23%", right: "23%", w: "13%" }
+  },
+  terra: {
+    hat: { top: "-6%", left: "16%", w: "66%" },
+    headphones: { top: "-2%", left: "6%", w: "88%" },
+    glasses: { top: "16%", left: "22%", w: "54%" },
+    bow: { top: "-8%", left: "34%", w: "30%" },
+    leaf: { top: "-8%", left: "36%", w: "26%" },
+    flower: { top: "8%", left: "68%", w: "16%" },
+    star: { top: "6%", left: "12%", w: "14%" },
+    scarf: { top: "50%", left: "22%", w: "54%" },
+    cape: { top: "46%", left: "8%", w: "84%", behind: true },
+    blush: { top: "24%", left: "20%", right: "20%", w: "13%" }
   },
   blueprint: {
-    hat: { top: "4%", w: "44%", left: "28%" },
-    glasses: { top: "30%" },
-    headphones: { top: "14%" }
+    hat: { top: "2%", left: "30%", w: "40%" },
+    headphones: { top: "12%", left: "20%", w: "60%" },
+    glasses: { top: "28%", left: "28%", w: "44%" },
+    bow: { top: "0%", left: "38%", w: "24%" },
+    leaf: { top: "0%", left: "40%", w: "20%" },
+    flower: { top: "16%", left: "62%", w: "14%" },
+    star: { top: "14%", left: "22%", w: "12%" },
+    scarf: { top: "56%", left: "24%", w: "52%" },
+    cape: { top: "50%", left: "12%", w: "76%", behind: true },
+    blush: { top: "40%", left: "26%", right: "26%", w: "11%" }
   },
   clover: {
-    hat: { top: "-8%", left: "28%", w: "44%" },
-    glasses: { top: "32%" },
-    headphones: { top: "16%" },
-    leaf: { top: "-10%" },
-    bow: { top: "-10%" }
+    hat: { top: "18%", left: "34%", w: "32%" },
+    headphones: { top: "20%", left: "18%", w: "64%" },
+    glasses: { top: "34%", left: "32%", w: "36%" },
+    bow: { top: "14%", left: "38%", w: "24%" },
+    leaf: { top: "-2%", left: "26%", w: "22%" },
+    flower: { top: "8%", left: "58%", w: "16%" },
+    star: { top: "6%", left: "18%", w: "14%" },
+    scarf: { top: "58%", left: "24%", w: "52%" },
+    cape: { top: "52%", left: "10%", w: "80%", behind: true },
+    blush: { top: "42%", left: "26%", right: "26%", w: "11%" }
   },
   sage: {
-    hat: { top: "-8%", left: "30%", w: "40%" },
-    glasses: { top: "12%", left: "28%", w: "44%" },
-    headphones: { top: "0%", left: "18%", w: "64%" },
-    scarf: { top: "36%" },
-    leaf: { top: "-10%" }
+    hat: { top: "-8%", left: "32%", w: "36%" },
+    headphones: { top: "-4%", left: "22%", w: "56%" },
+    glasses: { top: "10%", left: "30%", w: "40%" },
+    bow: { top: "-10%", left: "38%", w: "24%" },
+    leaf: { top: "-10%", left: "40%", w: "20%" },
+    flower: { top: "4%", left: "60%", w: "14%" },
+    star: { top: "2%", left: "24%", w: "12%" },
+    scarf: { top: "34%", left: "28%", w: "44%" },
+    cape: { top: "30%", left: "16%", w: "68%", behind: true },
+    blush: { top: "18%", left: "30%", right: "30%", w: "10%" }
   },
   sprout: {
-    hat: { top: "2%", left: "12%", w: "40%" },
-    glasses: { top: "18%", left: "10%", w: "42%" },
-    headphones: { top: "6%", left: "4%", w: "58%" },
-    leaf: { top: "-4%", left: "18%", w: "24%" }
+    hat: { top: "0%", left: "8%", w: "34%" },
+    headphones: { top: "4%", left: "0%", w: "50%" },
+    glasses: { top: "16%", left: "8%", w: "30%" },
+    bow: { top: "-4%", left: "12%", w: "24%" },
+    leaf: { top: "-4%", left: "14%", w: "22%" },
+    flower: { top: "8%", left: "30%", w: "14%" },
+    star: { top: "6%", left: "2%", w: "12%" },
+    scarf: { top: "48%", left: "6%", w: "40%" },
+    cape: { top: "40%", left: "2%", w: "70%", behind: true },
+    blush: { top: "26%", left: "12%", right: "48%", w: "10%" }
   }
 };
 
-const BLUSH: Record<BuddyId, { top: string; left: string; right: string; w: string }> = {
-  mallow: { top: "38%", left: "24%", right: "24%", w: "12%" },
-  terra: { top: "24%", left: "22%", right: "22%", w: "12%" },
-  blueprint: { top: "40%", left: "24%", right: "24%", w: "11%" },
-  clover: { top: "42%", left: "24%", right: "24%", w: "12%" },
-  sage: { top: "20%", left: "28%", right: "28%", w: "10%" },
-  sprout: { top: "28%", left: "14%", right: "40%", w: "10%" }
-};
-
-function slotFor(buddy: BuddyId, acc: Exclude<AccessoryId, "blush">): Slot {
-  return { ...BASE[acc], ...(TWEAK[buddy]?.[acc] ?? {}) };
+function wornList(raw: AccessoryId[]): AccessoryId[] {
+  const set = new Set(raw);
+  if (set.has("hat")) {
+    set.delete("leaf");
+    set.delete("bow");
+  }
+  return Array.from(set);
 }
 
 export default function Buddy({
@@ -100,13 +120,14 @@ export default function Buddy({
 }: Props) {
   const buddy = getBuddy(id);
   const key = (BUDDIES_OK.includes(id as BuddyId) ? id : "mallow") as BuddyId;
+  const fit = FIT[key];
   const [pop, setPop] = useState(false);
   const timer = useRef<number | null>(null);
-  const worn = accessories.filter((a) => a !== "blush") as Exclude<AccessoryId, "blush">[];
-  const behind = worn.filter((a) => slotFor(key, a).behind);
-  const front = worn.filter((a) => !slotFor(key, a).behind);
-  const rosy = accessories.includes("blush");
-  const blush = BLUSH[key];
+  const worn = wornList(accessories);
+  const pieces = worn.filter((a) => a !== "blush") as Exclude<AccessoryId, "blush">[];
+  const behind = pieces.filter((a) => fit[a].behind);
+  const front = pieces.filter((a) => !fit[a].behind);
+  const rosy = worn.includes("blush");
 
   const onTap = (e: MouseEvent | KeyboardEvent) => {
     if (!interactive) return;
@@ -120,7 +141,7 @@ export default function Buddy({
 
   const layer = (list: Exclude<AccessoryId, "blush">[]) =>
     list.map((a) => {
-      const s = slotFor(key, a);
+      const s = fit[a];
       return (
         <img
           key={a}
@@ -128,12 +149,7 @@ export default function Buddy({
           alt=""
           draggable={false}
           className="pointer-events-none absolute object-contain select-none drop-shadow-sm"
-          style={{
-            top: s.top,
-            left: s.left,
-            width: s.w,
-            transform: s.rotate ? `rotate(${s.rotate}deg)` : undefined
-          }}
+          style={{ top: s.top, left: s.left, width: s.w }}
         />
       );
     });
@@ -170,11 +186,11 @@ export default function Buddy({
           <>
             <span
               className="absolute rounded-full bg-[#FF9BB3]/70"
-              style={{ top: blush.top, left: blush.left, width: blush.w, height: "7%" }}
+              style={{ top: fit.blush.top, left: fit.blush.left, width: fit.blush.w, height: "7%" }}
             />
             <span
               className="absolute rounded-full bg-[#FF9BB3]/70"
-              style={{ top: blush.top, right: blush.right, width: blush.w, height: "7%" }}
+              style={{ top: fit.blush.top, right: fit.blush.right, width: fit.blush.w, height: "7%" }}
             />
           </>
         )}
