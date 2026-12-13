@@ -1,320 +1,68 @@
 {
   "mallow": {
-    "glasses": {
-      "left": 41.26,
-      "top": 19.9,
-      "w": 38.44
-    },
-    "hat": {
-      "left": 30,
-      "top": -8,
-      "w": 46
-    },
-    "headphones": {
-      "left": 22,
-      "top": 2,
-      "w": 58
-    },
-    "bow": {
-      "left": 42,
-      "top": -2,
-      "w": 24
-    },
-    "leaf": {
-      "left": 32,
-      "top": -14,
-      "w": 36
-    },
-    "flower": {
-      "left": 70,
-      "top": 10,
-      "w": 16
-    },
-    "star": {
-      "left": 34,
-      "top": 8,
-      "w": 20
-    },
-    "scarf": {
-      "left": 18,
-      "top": 22,
-      "w": 64
-    },
-    "cape": {
-      "left": 6,
-      "top": 24,
-      "w": 88
-    },
-    "blush": {
-      "top": 31,
-      "left": 44,
-      "right": 16,
-      "w": 13
-    }
+    "hat": { "left": 32, "top": -22, "w": 42 },
+    "headphones": { "left": 23, "top": -8, "w": 58 },
+    "glasses": { "left": 41.3, "top": 19.9, "w": 38.4 },
+    "bow": { "left": 42, "top": -2, "w": 24 },
+    "leaf": { "left": 34, "top": -8, "w": 34 },
+    "flower": { "left": 70, "top": 10, "w": 16 },
+    "star": { "left": 34, "top": 8, "w": 20 },
+    "scarf": { "left": 27, "top": 34, "w": 52 },
+    "cape": { "left": 5, "top": 34, "w": 90 }
   },
   "terra": {
-    "glasses": {
-      "left": 29.71,
-      "top": 22.04,
-      "w": 45.3
-    },
-    "hat": {
-      "left": 18,
-      "top": -10,
-      "w": 62
-    },
-    "headphones": {
-      "left": 12,
-      "top": 0,
-      "w": 74
-    },
-    "bow": {
-      "left": 36,
-      "top": -6,
-      "w": 28
-    },
-    "leaf": {
-      "left": 28,
-      "top": -16,
-      "w": 40
-    },
-    "flower": {
-      "left": 68,
-      "top": 12,
-      "w": 17
-    },
-    "star": {
-      "left": 16,
-      "top": 12,
-      "w": 20
-    },
-    "scarf": {
-      "left": 18,
-      "top": 40,
-      "w": 64
-    },
-    "cape": {
-      "left": 2,
-      "top": 28,
-      "w": 96
-    },
-    "blush": {
-      "top": 36,
-      "left": 30,
-      "right": 22,
-      "w": 13
-    }
-  },
-  "sage": {
-    "glasses": {
-      "left": 38.47,
-      "top": 16.86,
-      "w": 28.93
-    },
-    "hat": {
-      "left": 34,
-      "top": -6,
-      "w": 36
-    },
-    "headphones": {
-      "left": 28,
-      "top": 0,
-      "w": 48
-    },
-    "bow": {
-      "left": 40,
-      "top": -4,
-      "w": 22
-    },
-    "leaf": {
-      "left": 36,
-      "top": -14,
-      "w": 28
-    },
-    "flower": {
-      "left": 62,
-      "top": 4,
-      "w": 14
-    },
-    "star": {
-      "left": 28,
-      "top": 4,
-      "w": 16
-    },
-    "scarf": {
-      "left": 26,
-      "top": 18,
-      "w": 48
-    },
-    "cape": {
-      "left": 14,
-      "top": 12,
-      "w": 72
-    },
-    "blush": {
-      "top": 26,
-      "left": 38,
-      "right": 28,
-      "w": 11
-    }
+    "hat": { "left": 22, "top": -26, "w": 52 },
+    "headphones": { "left": 8, "top": -18, "w": 80 },
+    "glasses": { "left": 29.7, "top": 22.0, "w": 45.3 },
+    "bow": { "left": 36, "top": -6, "w": 28 },
+    "leaf": { "left": 30, "top": -10, "w": 36 },
+    "flower": { "left": 68, "top": 12, "w": 17 },
+    "star": { "left": 16, "top": 12, "w": 20 },
+    "scarf": { "left": 23, "top": 44, "w": 50 },
+    "cape": { "left": 5, "top": 46, "w": 90 }
   },
   "blueprint": {
-    "glasses": {
-      "left": 22.15,
-      "top": 35.66,
-      "w": 53.62
-    },
-    "hat": {
-      "left": 26,
-      "top": -4,
-      "w": 48
-    },
-    "headphones": {
-      "left": 18,
-      "top": 10,
-      "w": 64
-    },
-    "bow": {
-      "left": 36,
-      "top": 2,
-      "w": 26
-    },
-    "leaf": {
-      "left": 28,
-      "top": -8,
-      "w": 38
-    },
-    "flower": {
-      "left": 64,
-      "top": 26,
-      "w": 16
-    },
-    "star": {
-      "left": 22,
-      "top": 22,
-      "w": 18
-    },
-    "scarf": {
-      "left": 20,
-      "top": 42,
-      "w": 60
-    },
-    "cape": {
-      "left": 6,
-      "top": 32,
-      "w": 88
-    },
-    "blush": {
-      "top": 52,
-      "left": 28,
-      "right": 24,
-      "w": 12
-    }
+    "hat": { "left": 26, "top": -5, "w": 48 },
+    "headphones": { "left": 17, "top": 6, "w": 66 },
+    "glasses": { "left": 22.2, "top": 35.7, "w": 53.6 },
+    "bow": { "left": 36, "top": 2, "w": 26 },
+    "leaf": { "left": 28, "top": -8, "w": 38 },
+    "flower": { "left": 64, "top": 26, "w": 16 },
+    "star": { "left": 26, "top": 20, "w": 16 },
+    "scarf": { "left": 23, "top": 50, "w": 54 },
+    "cape": { "left": 12, "top": 54, "w": 76 }
   },
   "clover": {
-    "glasses": {
-      "left": 30.03,
-      "top": 40.31,
-      "w": 38.07
-    },
-    "hat": {
-      "left": 32,
-      "top": 8,
-      "w": 36
-    },
-    "headphones": {
-      "left": 20,
-      "top": 22,
-      "w": 60
-    },
-    "bow": {
-      "left": 34,
-      "top": 16,
-      "w": 24
-    },
-    "leaf": {
-      "left": 32,
-      "top": 0,
-      "w": 32
-    },
-    "flower": {
-      "left": 58,
-      "top": 16,
-      "w": 16
-    },
-    "star": {
-      "left": 24,
-      "top": 14,
-      "w": 18
-    },
-    "scarf": {
-      "left": 20,
-      "top": 50,
-      "w": 60
-    },
-    "cape": {
-      "left": 6,
-      "top": 36,
-      "w": 88
-    },
-    "blush": {
-      "top": 52,
-      "left": 30,
-      "right": 26,
-      "w": 11
-    }
+    "hat": { "left": 32, "top": 7, "w": 36 },
+    "headphones": { "left": 24, "top": 18, "w": 51 },
+    "glasses": { "left": 30.0, "top": 40.3, "w": 38.1 },
+    "bow": { "left": 34, "top": 16, "w": 24 },
+    "leaf": { "left": 32, "top": 4, "w": 30 },
+    "flower": { "left": 58, "top": 16, "w": 16 },
+    "star": { "left": 28, "top": 12, "w": 16 },
+    "scarf": { "left": 25, "top": 54, "w": 50 },
+    "cape": { "left": 11, "top": 55, "w": 77 }
+  },
+  "sage": {
+    "hat": { "left": 36, "top": -15, "w": 32 },
+    "headphones": { "left": 30, "top": -3, "w": 44 },
+    "glasses": { "left": 38.5, "top": 16.9, "w": 28.9 },
+    "bow": { "left": 40, "top": -4, "w": 22 },
+    "leaf": { "left": 38, "top": -8, "w": 26 },
+    "flower": { "left": 62, "top": 4, "w": 14 },
+    "star": { "left": 28, "top": 4, "w": 16 },
+    "scarf": { "left": 32, "top": 30, "w": 40 },
+    "cape": { "left": 18, "top": 30, "w": 61 }
   },
   "sprout": {
-    "glasses": {
-      "left": 7.84,
-      "top": 34.25,
-      "w": 24.21
-    },
-    "hat": {
-      "left": 6,
-      "top": 8,
-      "w": 30
-    },
-    "headphones": {
-      "left": 0,
-      "top": 18,
-      "w": 42
-    },
-    "bow": {
-      "left": 12,
-      "top": 6,
-      "w": 20
-    },
-    "leaf": {
-      "left": 8,
-      "top": -6,
-      "w": 26
-    },
-    "flower": {
-      "left": 28,
-      "top": 18,
-      "w": 14
-    },
-    "star": {
-      "left": 4,
-      "top": 18,
-      "w": 16
-    },
-    "scarf": {
-      "left": 2,
-      "top": 30,
-      "w": 40
-    },
-    "cape": {
-      "left": -4,
-      "top": 20,
-      "w": 70
-    },
-    "blush": {
-      "top": 44,
-      "left": 8,
-      "right": 62,
-      "w": 10
-    }
+    "hat": { "left": 5, "top": 6, "w": 30 },
+    "headphones": { "left": -2, "top": 14, "w": 44 },
+    "glasses": { "left": 7.8, "top": 34.3, "w": 24.2 },
+    "bow": { "left": 8, "top": 4, "w": 18 },
+    "leaf": { "left": 8, "top": -6, "w": 26 },
+    "flower": { "left": 28, "top": 18, "w": 14 },
+    "star": { "left": 4, "top": 18, "w": 16 },
+    "scarf": { "left": 2, "top": 47, "w": 36 },
+    "cape": { "left": -1, "top": 48, "w": 49 }
   }
 }
