@@ -22,7 +22,10 @@ import {
   Waves,
   Wind,
   BarChart3,
-  Compass
+  Compass,
+  Music,
+  Moon,
+  Sun
 } from "lucide-react";
 import Buddy from "@/components/Buddy";
 import { ACCESSORIES, BUDDIES, getBuddy, type AccessoryId, type BuddyId, type Mood } from "@/lib/buddies";
@@ -34,14 +37,67 @@ import {
   localISODate,
   weekDays
 } from "@/lib/sessions";
-import { ambient } from "@/lib/audio";
+import { ambient, playBuddyChirp } from "@/lib/audio";
 import { useStore, type Tab } from "@/store/useStore";
 
 const SOUNDS = [
+  { id: "lofi", name: "Lofi", icon: Music },
   { id: "rain", name: "Rain", icon: CloudRain },
   { id: "cafe", name: "Cafe", icon: Coffee },
   { id: "forest", name: "Forest", icon: Trees },
-  { id: "waves", name: "Waves", icon: Waves }
+  { id: "waves", name: "Waves", icon: Waves },
+  { id: "storm", name: "Storm", icon: Wind }
+];
+
+const SOUND_SCENES = [
+  {
+    id: "lofi",
+    name: "Lofi desk",
+    hint: "Sweet September beat",
+    icon: Music,
+    wash: "from-[#EED9FF] to-[#FFE9B8]",
+    mix: { lofi: 0.7, rain: 0, cafe: 0, forest: 0, waves: 0, storm: 0 }
+  },
+  {
+    id: "rain",
+    name: "Window rain",
+    hint: "Soft rain on glass",
+    icon: CloudRain,
+    wash: "from-[#D7E4FF] to-[#C9B8FF]",
+    mix: { rain: 0.72, cafe: 0, forest: 0, waves: 0, lofi: 0, storm: 0 }
+  },
+  {
+    id: "cafe",
+    name: "Corner cafe",
+    hint: "Cups and murmur",
+    icon: Coffee,
+    wash: "from-[#FFD9C2] to-[#F6E8C8]",
+    mix: { cafe: 0.7, lofi: 0, rain: 0, forest: 0, waves: 0, storm: 0 }
+  },
+  {
+    id: "forest",
+    name: "Morning grove",
+    hint: "Birds in the trees",
+    icon: Trees,
+    wash: "from-[#D4F0D0] to-[#E8F6C8]",
+    mix: { forest: 0.75, rain: 0, cafe: 0, waves: 0, lofi: 0, storm: 0 }
+  },
+  {
+    id: "waves",
+    name: "Quiet shore",
+    hint: "Slow ocean",
+    icon: Waves,
+    wash: "from-[#C8E8FF] to-[#D7D4FF]",
+    mix: { waves: 0.72, rain: 0, cafe: 0, forest: 0, lofi: 0, storm: 0 }
+  },
+  {
+    id: "storm",
+    name: "Storm study",
+    hint: "Thunder + heavy rain",
+    icon: Wind,
+    wash: "from-[#C9B8FF] to-[#8A7CFF]",
+    mix: { storm: 0.72, rain: 0, cafe: 0, forest: 0, waves: 0, lofi: 0 }
+  }
 ];
 
 function moodFor(streak: number, last: string | null): Mood {
@@ -95,9 +151,31 @@ function ProgressRing({
 }
 
 function Phone({ children }: { children: React.ReactNode }) {
+  const night = useStore((s) => s.nightMode);
+  useEffect(() => {
+    document.documentElement.setAttribute("data-theme", night ? "night" : "day");
+  }, [night]);
+  useEffect(() => {
+    const gift = () => {
+      if (useStore.getState().focusPoints < 2000) {
+        useStore.setState({ focusPoints: 2000 });
+      }
+    };
+    gift();
+    const unsub = useStore.persist.onFinishHydration(gift);
+    const t = window.setTimeout(gift, 50);
+    return () => {
+      unsub();
+      window.clearTimeout(t);
+    };
+  }, []);
   return (
-    <div className="relative min-h-[100dvh] overflow-hidden bg-gradient-to-b from-[#E3D4FF] via-[#D9C8FF] to-[#B9C7F5]">
-      <div className="pointer-events-none absolute -left-16 top-10 h-48 w-48 rounded-full bg-white/30 blur-3xl" />
+    <div
+      data-theme={night ? "night" : "day"}
+      className="relative min-h-[100dvh] overflow-hidden"
+      style={{ background: "linear-gradient(to bottom, var(--shell-from), var(--shell-via), var(--shell-to))" }}
+    >
+      <div className="pointer-events-none absolute -left-16 top-10 h-48 w-48 rounded-full bg-card/30 blur-3xl" />
       <div className="pointer-events-none absolute -right-10 bottom-24 h-56 w-56 rounded-full bg-[#FFE58F]/30 blur-3xl" />
       <div className="mx-auto flex min-h-[100dvh] max-w-[430px] items-center justify-center p-0 sm:p-6">
         <div className="relative h-[100dvh] w-full overflow-hidden bg-cream sm:h-[min(852px,100dvh)] sm:rounded-[42px] sm:shadow-phone">
@@ -120,7 +198,7 @@ function IconBtn({
   return (
     <button
       onClick={onClick}
-      className={`grid h-10 w-10 place-items-center rounded-full bg-white/80 text-navy shadow-sm ${className}`}
+      className={`grid h-10 w-10 place-items-center rounded-full bg-card/80 text-ink shadow-sm ${className}`}
     >
       {children}
     </button>
@@ -139,7 +217,7 @@ function Onboarding() {
         {[0, 1, 2].map((i) => (
           <div
             key={i}
-            className={`h-1.5 flex-1 rounded-full ${i <= step ? "bg-navy" : "bg-black/10"}`}
+            className={`h-1.5 flex-1 rounded-full ${i <= step ? "bg-btn" : "bg-black/10"}`}
           />
         ))}
       </div>
@@ -153,7 +231,7 @@ function Onboarding() {
             className="flex flex-1 flex-col"
           >
             <p className="text-xs font-semibold tracking-[0.22em] text-lavender">LUMOOZ</p>
-            <h1 className="mt-3 text-[34px] font-semibold leading-[1.1] text-navy">
+            <h1 className="mt-3 text-[34px] font-semibold leading-[1.1] text-ink">
               A brighter you,
               <br />a calmer tomorrow.
             </h1>
@@ -170,7 +248,7 @@ function Onboarding() {
             </div>
             <button
               onClick={() => setStep(1)}
-              className="mt-auto h-14 rounded-full bg-navy text-base font-semibold text-white"
+              className="mt-auto h-14 rounded-full bg-btn text-base font-semibold text-btnfg"
             >
               Begin gently
             </button>
@@ -184,23 +262,23 @@ function Onboarding() {
             exit={{ opacity: 0, y: -12 }}
             className="flex flex-1 flex-col"
           >
-            <h2 className="text-[30px] font-semibold leading-tight text-navy">What should we call you?</h2>
+            <h2 className="text-[30px] font-semibold leading-tight text-ink">What should we call you?</h2>
             <p className="mt-2 text-sm text-muted">A first name is enough. LumooZ keeps everything on this device.</p>
             <input
               autoFocus
               value={name}
               onChange={(e) => setName(e.target.value)}
               placeholder="Your name"
-              className="mt-8 h-14 rounded-2xl bg-white px-5 text-lg outline-none ring-1 ring-black/5 placeholder:text-muted/70"
+              className="mt-8 h-14 rounded-2xl bg-card px-5 text-lg outline-none ring-1 ring-black/5 placeholder:text-muted/70"
             />
             <div className="mt-auto flex gap-3">
-              <button onClick={() => setStep(0)} className="h-14 flex-1 rounded-full bg-white font-semibold">
+              <button onClick={() => setStep(0)} className="h-14 flex-1 rounded-full bg-card font-semibold">
                 Back
               </button>
               <button
                 onClick={() => setStep(2)}
                 disabled={!name.trim()}
-                className="h-14 flex-[1.4] rounded-full bg-navy font-semibold text-white disabled:opacity-40"
+                className="h-14 flex-[1.4] rounded-full bg-btn font-semibold text-btnfg disabled:opacity-40"
               >
                 Continue
               </button>
@@ -215,7 +293,7 @@ function Onboarding() {
             exit={{ opacity: 0, y: -12 }}
             className="flex flex-1 flex-col"
           >
-            <h2 className="text-[28px] font-semibold leading-tight text-navy">Choose a Focus Buddy</h2>
+            <h2 className="text-[28px] font-semibold leading-tight text-ink">Choose a Focus Buddy</h2>
             <p className="mt-2 text-sm text-muted">They’ll sit with you during sessions. You can change later.</p>
             <div className="mt-5 flex justify-center">
               <Buddy id={avatar} size={150} mood="happy" breathing />
@@ -226,21 +304,24 @@ function Onboarding() {
               {BUDDIES.map((b) => (
                 <button
                   key={b.id}
-                  onClick={() => setAvatar(b.id)}
-                  className={`rounded-3xl bg-white p-2 ring-2 ${avatar === b.id ? "ring-navy" : "ring-transparent"}`}
+                  onClick={() => {
+                    setAvatar(b.id);
+                    playBuddyChirp(b.id);
+                  }}
+                  className={`rounded-3xl bg-card p-2 ring-2 ${avatar === b.id ? "ring-ink" : "ring-transparent"}`}
                 >
-                  <Buddy id={b.id} size={72} className="mx-auto" />
+                  <Buddy id={b.id} size={72} className="mx-auto" interactive={false} />
                   <p className="mt-1 text-center text-[11px] font-semibold">{b.name}</p>
                 </button>
               ))}
             </div>
             <div className="mt-auto flex gap-3 pt-4">
-              <button onClick={() => setStep(1)} className="h-14 flex-1 rounded-full bg-white font-semibold">
+              <button onClick={() => setStep(1)} className="h-14 flex-1 rounded-full bg-card font-semibold">
                 Back
               </button>
               <button
                 onClick={() => completeOnboarding(name, avatar)}
-                className="h-14 flex-[1.4] rounded-full bg-navy font-semibold text-white"
+                className="h-14 flex-[1.4] rounded-full bg-btn font-semibold text-btnfg"
               >
                 Meet {getBuddy(avatar).name}
               </button>
@@ -261,6 +342,9 @@ function HomeScreen({ onOpenSettings }: { onOpenSettings: () => void }) {
   const total = useStore((s) => s.totalFocusMinutes);
   const equipped = useStore((s) => s.equipped);
   const prepareTimer = useStore((s) => s.prepareTimer);
+  const nightMode = useStore((s) => s.nightMode);
+  const toggleNightMode = useStore((s) => s.toggleNightMode);
+  const points = useStore((s) => s.focusPoints);
 
   const today = localISODate();
   const todayMinutes = sessions.filter((s) => s.date === today).reduce((a, s) => a + s.durationMinutes, 0);
@@ -279,14 +363,15 @@ function HomeScreen({ onOpenSettings }: { onOpenSettings: () => void }) {
         <div className="relative flex items-start justify-between">
           <div>
             <p className="text-sm text-muted">{greeting()}</p>
-            <h1 className="text-[28px] font-semibold leading-tight text-navy">
+            <h1 className="text-[28px] font-semibold leading-tight text-ink">
               You’re doing well{name ? `, ${name.split(" ")[0]}` : ""}
             </h1>
             <p className="mt-1 text-sm text-muted">A calmer, brighter you is always possible.</p>
           </div>
-          <div className="flex gap-2">
-            <IconBtn onClick={onOpenSettings}>
-              <Bell size={18} />
+          <div className="flex items-center gap-2">
+            <div className="rounded-full bg-butter px-3 py-2 text-xs font-semibold text-ink">{points} pts</div>
+            <IconBtn onClick={toggleNightMode} className={nightMode ? "bg-btn text-btnfg" : ""}>
+              {nightMode ? <Sun size={18} /> : <Moon size={18} />}
             </IconBtn>
             <IconBtn onClick={onOpenSettings}>
               <Settings size={18} />
@@ -294,14 +379,14 @@ function HomeScreen({ onOpenSettings }: { onOpenSettings: () => void }) {
           </div>
         </div>
 
-        <div className="relative mt-5 rounded-[32px] bg-white/80 p-5 shadow-card backdrop-blur">
+        <div className="relative mt-5 rounded-[32px] bg-card/80 p-5 shadow-card backdrop-blur">
           <div className="flex items-center gap-4">
             <ProgressRing value={pct} size={150}>
               <Buddy id={avatarId} size={96} mood={mood} breathing accessories={equipped} />
             </ProgressRing>
             <div className="flex-1">
               <p className="text-xs font-semibold uppercase tracking-wider text-muted">Daily balance</p>
-              <p className="text-4xl font-semibold text-navy">{Math.round(pct * 100)}%</p>
+              <p className="text-4xl font-semibold text-ink">{Math.round(pct * 100)}%</p>
               <p className="mt-1 text-sm text-muted">More presence today</p>
               <p className="mt-3 text-xs leading-relaxed text-muted">
                 A kinder day lives here — {todayMinutes} min across {todayCount} session
@@ -318,7 +403,7 @@ function HomeScreen({ onOpenSettings }: { onOpenSettings: () => void }) {
             { k: "Focus", v: formatMinutes(todayMinutes || total), icon: Leaf },
             { k: "Mood", v: mood === "happy" ? "Brighter" : mood === "sad" ? "Gentle" : "Steady", icon: User }
           ].map((s) => (
-            <div key={s.k} className="rounded-2xl bg-white/80 px-2 py-3 text-center">
+            <div key={s.k} className="rounded-2xl bg-card/80 px-2 py-3 text-center">
               <s.icon size={16} className="mx-auto mb-1 text-lavender" />
               <p className="text-[10px] uppercase tracking-wide text-muted">{s.k}</p>
               <p className="text-[11px] font-semibold">{s.v}</p>
@@ -329,9 +414,9 @@ function HomeScreen({ onOpenSettings }: { onOpenSettings: () => void }) {
 
       <div className="px-5">
         <div className={`relative overflow-hidden rounded-[28px] bg-gradient-to-br ${featured.accent} p-5`}>
-          <p className="text-[11px] font-semibold uppercase tracking-[0.16em] text-navy/60">Take a breath</p>
+          <p className="text-[11px] font-semibold uppercase tracking-[0.16em] text-ink/60">Take a breath</p>
           <h3 className="mt-1 text-xl font-semibold leading-snug">{featured.copy}</h3>
-          <p className="mt-1 text-sm text-navy/60">Guided breathing for a lighter mind.</p>
+          <p className="mt-1 text-sm text-ink/60">Guided breathing for a lighter mind.</p>
           <button
             onClick={() =>
               prepareTimer({
@@ -341,7 +426,7 @@ function HomeScreen({ onOpenSettings }: { onOpenSettings: () => void }) {
                 cue: featured.cue
               })
             }
-            className="mt-4 inline-flex h-11 items-center rounded-full bg-navy px-5 text-sm font-semibold text-white"
+            className="mt-4 inline-flex h-11 items-center rounded-full bg-btn px-5 text-sm font-semibold text-btnfg"
           >
             Start session →
           </button>
@@ -371,7 +456,7 @@ function HomeScreen({ onOpenSettings }: { onOpenSettings: () => void }) {
                   cue: row.kind.cue
                 })
               }
-              className="flex w-full items-center gap-3 rounded-2xl bg-white px-3 py-3 text-left"
+              className="flex w-full items-center gap-3 rounded-2xl bg-card px-3 py-3 text-left"
             >
               <span className="w-12 text-xs text-muted">{row.t}</span>
               <span className={`h-2.5 w-2.5 rounded-full ${i === 0 ? "bg-butter" : "bg-[#E6E0D6]"}`} />
@@ -407,11 +492,11 @@ function ExploreScreen() {
           >
             <div className="flex items-start justify-between">
               <div>
-                <span className="rounded-full bg-white/70 px-2.5 py-1 text-[10px] font-semibold uppercase tracking-wide">
+                <span className="rounded-full bg-card/70 px-2.5 py-1 text-[10px] font-semibold uppercase tracking-wide">
                   {k.tag} · {k.minutes} min
                 </span>
                 <h3 className="mt-2 text-lg font-semibold">{k.title}</h3>
-                <p className="mt-1 text-sm text-navy/65">{k.copy}</p>
+                <p className="mt-1 text-sm text-ink/65">{k.copy}</p>
               </div>
               <Buddy id={avatarId} size={64} />
             </div>
@@ -455,7 +540,7 @@ function InsightsScreen() {
           <h1 className="text-[28px] font-semibold">Your week</h1>
           <p className="text-sm text-muted">A little more room to recharge.</p>
         </div>
-        <div className="flex items-center gap-1 rounded-full bg-white px-2 py-1 text-xs text-muted">
+        <div className="flex items-center gap-1 rounded-full bg-card px-2 py-1 text-xs text-muted">
           <ChevronLeft size={14} />
           {days[0].date.toLocaleDateString("en-US", { month: "short", day: "numeric" })}–
           {days[6].date.toLocaleDateString("en-US", { day: "numeric" })}
@@ -463,7 +548,7 @@ function InsightsScreen() {
         </div>
       </div>
 
-      <div className="mt-5 rounded-[28px] bg-white p-4 shadow-card">
+      <div className="mt-5 rounded-[28px] bg-card p-4 shadow-card">
         <div className="flex items-center justify-between">
           <p className="text-sm font-semibold">Energy check-ins</p>
           <div className="flex gap-2 text-[10px] text-muted">
@@ -498,11 +583,11 @@ function InsightsScreen() {
       </div>
 
       <div className="mt-3 grid grid-cols-2 gap-3">
-        <div className="rounded-[24px] bg-white p-4">
+        <div className="rounded-[24px] bg-card p-4">
           <p className="text-3xl font-semibold">{weekSessions}</p>
           <p className="text-xs text-muted">Recharge sessions</p>
         </div>
-        <div className="rounded-[24px] bg-white p-4">
+        <div className="rounded-[24px] bg-card p-4">
           <p className="text-3xl font-semibold">{weekMins} min</p>
           <p className="text-xs text-muted">Time for yourself</p>
         </div>
@@ -511,14 +596,14 @@ function InsightsScreen() {
       <h3 className="mt-6 text-lg font-semibold">What helped</h3>
       <div className="mt-3 space-y-2">
         {helped.length === 0 && (
-          <div className="rounded-[24px] bg-white p-4 text-sm text-muted">
+          <div className="rounded-[24px] bg-card p-4 text-sm text-muted">
             Finish a session and it will show up here. Small breaks still count.
           </div>
         )}
         {helped.map(([kind, n]) => {
           const meta = SESSION_KINDS.find((k) => k.id === kind);
           return (
-            <div key={kind} className="flex items-center gap-3 rounded-[24px] bg-white p-3">
+            <div key={kind} className="flex items-center gap-3 rounded-[24px] bg-card p-3">
               <div className={`grid h-12 w-12 place-items-center rounded-2xl bg-gradient-to-br ${meta?.accent || "from-sand to-lilac"}`}>
                 <Leaf size={18} />
               </div>
@@ -561,34 +646,36 @@ function ProfileScreen() {
   const [picking, setPicking] = useState(false);
   const [editing, setEditing] = useState(false);
   const [draft, setDraft] = useState(name);
+  const [shopTone, setShopTone] = useState<"all" | "cozy" | "glow" | "playful">("all");
+  const shopItems = ACCESSORIES.filter((a) => shopTone === "all" || a.tone === shopTone);
 
   return (
     <div className="phone-scroll h-full overflow-y-auto px-5 pb-28 pt-12">
       <h1 className="text-[28px] font-semibold">Profile</h1>
       <p className="text-sm text-muted">Your buddy, your pace.</p>
 
-      <div className="mt-5 rounded-[32px] bg-gradient-to-b from-[#F6ECFF] to-white p-5 text-center shadow-card">
-        <Buddy id={avatarId} size={160} mood={mood} breathing accessories={equipped} className="mx-auto" />
+      <div className="mt-5 rounded-[32px] bg-gradient-to-b from-[#F6ECFF] to-card px-5 pb-5 pt-2 text-center shadow-card">
+        <Buddy id={avatarId} size={200} mood={mood} breathing accessories={equipped} className="mx-auto -mt-2" />
         <p className="mt-2 text-xl font-semibold">{name}</p>
         <p className="text-sm text-muted">
           with {getBuddy(avatarId).name} · {getBuddy(avatarId).role}
         </p>
         <div className="mt-4 grid grid-cols-3 gap-2">
-          <div className="rounded-2xl bg-white py-3">
+          <div className="rounded-2xl bg-card py-3">
             <p className="text-lg font-semibold">{streak}</p>
             <p className="text-[10px] text-muted">Day streak</p>
           </div>
-          <div className="rounded-2xl bg-white py-3">
+          <div className="rounded-2xl bg-card py-3">
             <p className="text-lg font-semibold">{formatMinutes(total)}</p>
             <p className="text-[10px] text-muted">Total focus</p>
           </div>
-          <div className="rounded-2xl bg-white py-3">
+          <div className="rounded-2xl bg-card py-3">
             <p className="text-lg font-semibold">{points}</p>
             <p className="text-[10px] text-muted">Focus points</p>
           </div>
         </div>
         <div className="mt-4 flex gap-2">
-          <button onClick={() => setPicking((v) => !v)} className="h-10 flex-1 rounded-full bg-navy text-sm font-semibold text-white">
+          <button onClick={() => setPicking((v) => !v)} className="h-10 flex-1 rounded-full bg-btn text-sm font-semibold text-btnfg">
             Change buddy
           </button>
           <button
@@ -596,7 +683,7 @@ function ProfileScreen() {
               setDraft(name);
               setEditing(true);
             }}
-            className="h-10 flex-1 rounded-full bg-white text-sm font-semibold"
+            className="h-10 flex-1 rounded-full bg-card text-sm font-semibold"
           >
             Edit name
           </button>
@@ -604,7 +691,7 @@ function ProfileScreen() {
       </div>
 
       {editing && (
-        <div className="mt-3 rounded-[24px] bg-white p-4">
+        <div className="mt-3 rounded-[24px] bg-card p-4">
           <input
             value={draft}
             onChange={(e) => setDraft(e.target.value)}
@@ -615,7 +702,7 @@ function ProfileScreen() {
               if (draft.trim()) setName(draft.trim());
               setEditing(false);
             }}
-            className="mt-2 h-10 w-full rounded-full bg-navy text-sm font-semibold text-white"
+            className="mt-2 h-10 w-full rounded-full bg-btn text-sm font-semibold text-btnfg"
           >
             Save
           </button>
@@ -629,46 +716,69 @@ function ProfileScreen() {
               key={b.id}
               onClick={() => {
                 updateAvatar(b.id);
+                playBuddyChirp(b.id);
                 setPicking(false);
               }}
-              className={`rounded-3xl bg-white p-2 ring-2 ${avatarId === b.id ? "ring-navy" : "ring-transparent"}`}
+              className={`rounded-3xl bg-card p-2 ring-2 ${avatarId === b.id ? "ring-ink" : "ring-transparent"}`}
             >
-              <Buddy id={b.id} size={70} className="mx-auto" />
+              <Buddy id={b.id} size={70} className="mx-auto" interactive={false} />
               <p className="text-center text-[11px] font-semibold">{b.name}</p>
             </button>
           ))}
         </div>
       )}
 
-      <h3 className="mt-6 text-lg font-semibold">Buddy shop</h3>
-      <p className="text-xs text-muted">Earn points from sessions. Nothing here is meant to pressure you.</p>
-      <div className="mt-3 space-y-2">
-        {ACCESSORIES.map((a) => {
+      <div className="mt-6 flex items-end justify-between">
+        <div>
+          <h3 className="text-lg font-semibold">Buddy atelier</h3>
+          <p className="text-xs text-muted">10 looks. Try them on. Nothing here is meant to pressure you.</p>
+        </div>
+        <div className="rounded-full bg-butter px-3 py-1 text-xs font-semibold text-ink">{points} pts</div>
+      </div>
+      <div className="mt-3 flex gap-2 overflow-x-auto no-scrollbar">
+        {(["all", "cozy", "glow", "playful"] as const).map((t) => (
+          <button
+            key={t}
+            onClick={() => setShopTone(t)}
+            className={`h-8 shrink-0 rounded-full px-3 text-xs font-semibold capitalize ${shopTone === t ? "bg-btn text-btnfg" : "bg-card"}`}
+          >
+            {t}
+          </button>
+        ))}
+      </div>
+      <div className="mt-3 grid grid-cols-2 gap-3">
+        {shopItems.map((a) => {
           const have = owned.includes(a.id);
           const on = equipped.includes(a.id);
           return (
-            <div key={a.id} className="flex items-center gap-3 rounded-[24px] bg-white p-3">
-              <div className="grid h-12 w-12 place-items-center rounded-2xl bg-mist text-lg">
-                {a.id === "hat" ? "🎩" : a.id === "glasses" ? "👓" : a.id === "scarf" ? "🧣" : "🌿"}
+            <div key={a.id} className={`overflow-hidden rounded-[28px] bg-gradient-to-br ${a.wash} p-3.5 shadow-card ring-2 ${on ? "ring-ink" : "ring-transparent"}`}>
+              <div className="flex items-start justify-between">
+                <span className="rounded-full bg-card/80 px-2 py-0.5 text-[10px] font-semibold">{a.rarity}</span>
+                <span className="text-[10px] font-semibold text-ink/70">{a.cost} pts</span>
               </div>
-              <div className="flex-1">
-                <p className="text-sm font-semibold">{a.name}</p>
-                <p className="text-xs text-muted">{have ? a.hint : `${a.cost} points · ${a.hint}`}</p>
+              <div className="mx-auto mt-2 grid h-32 place-items-center">
+                <img
+                  src={`/shop/${a.id}.png?v=2`}
+                  alt={a.name}
+                  className="h-32 w-32 object-contain drop-shadow-[0_12px_18px_rgba(40,20,60,0.18)]"
+                />
               </div>
+              <p className="mt-1 text-center text-sm font-semibold">{a.name}</p>
+              <p className="mb-2 text-center text-[10px] leading-snug text-ink/60">{a.hint}</p>
               {have ? (
                 <button
-                  onClick={() => toggleEquip(a.id as AccessoryId)}
-                  className={`h-9 rounded-full px-3 text-xs font-semibold ${on ? "bg-navy text-white" : "bg-mist"}`}
+                  onClick={() => toggleEquip(a.id)}
+                  className={`h-9 w-full rounded-full text-xs font-semibold ${on ? "bg-btn text-btnfg" : "bg-card"}`}
                 >
                   {on ? "Wearing" : "Wear"}
                 </button>
               ) : (
                 <button
-                  onClick={() => buyAccessory(a.id as AccessoryId)}
+                  onClick={() => buyAccessory(a.id)}
                   disabled={points < a.cost}
-                  className="h-9 rounded-full bg-navy px-3 text-xs font-semibold text-white disabled:opacity-40"
+                  className="h-9 w-full rounded-full bg-btn text-xs font-semibold text-btnfg disabled:opacity-40"
                 >
-                  Get
+                  Get look
                 </button>
               )}
             </div>
@@ -694,13 +804,22 @@ function TimerScreen() {
   const completeSession = useStore((s) => s.completeSession);
   const avatarId = useStore((s) => s.avatarId);
   const equipped = useStore((s) => s.equipped);
+  const nightMode = useStore((s) => s.nightMode);
   const totalSeconds = timer.minutes * 60;
   const [left, setLeft] = useState(totalSeconds);
   const [running, setRunning] = useState(false);
   const [muted, setMuted] = useState(false);
   const [cue, setCue] = useState(timer.cue);
   const [mixer, setMixer] = useState(false);
-  const [vols, setVols] = useState<Record<string, number>>({ rain: 0.4, cafe: 0, forest: 0.2, waves: 0 });
+  const [scene, setScene] = useState("lofi");
+  const [vols, setVols] = useState<Record<string, number>>({
+    rain: 0,
+    cafe: 0,
+    forest: 0,
+    waves: 0,
+    lofi: 0.7,
+    storm: 0
+  });
   const startedAt = useRef<number | null>(null);
   const elapsedRef = useRef(0);
 
@@ -710,6 +829,7 @@ function TimerScreen() {
     setCue(timer.cue);
     elapsedRef.current = 0;
     startedAt.current = null;
+    ambient.pause();
   }, [timer]);
 
   useEffect(() => {
@@ -756,21 +876,33 @@ function TimerScreen() {
   const ss = String(left % 60).padStart(2, "0");
   const progress = 1 - left / totalSeconds;
 
-  const applyVol = async (id: string, v: number) => {
+  const applyVol = (id: string, v: number) => {
     setVols((s) => ({ ...s, [id]: v }));
-    await ambient.resume();
     ambient.setVolume(id, v);
   };
 
+  const pickScene = (id: string) => {
+    const found = SOUND_SCENES.find((x) => x.id === id);
+    if (!found) return;
+    setScene(id);
+    setVols({ ...found.mix });
+    ambient.setMix(found.mix);
+  };
+
+  const toggleSound = (id: string) => {
+    applyVol(id, (vols[id] ?? 0) > 0.05 ? 0 : 0.5);
+  };
+
   const toggleRun = async () => {
-    await ambient.resume();
-    Object.entries(vols).forEach(([id, v]) => ambient.setVolume(id, v));
-    if (!running) {
-      if (!startedAt.current) startedAt.current = Date.now();
-      setRunning(true);
-    } else {
+    if (running) {
+      ambient.pause();
       setRunning(false);
+      return;
     }
+    Object.entries(vols).forEach(([id, v]) => ambient.setVolume(id, v));
+    if (!startedAt.current) startedAt.current = Date.now();
+    await ambient.start();
+    setRunning(true);
   };
 
   const endEarly = () => {
@@ -787,7 +919,7 @@ function TimerScreen() {
   };
 
   return (
-    <div className="relative flex h-full flex-col overflow-hidden bg-gradient-to-b from-[#F8E7D6] via-[#F6E3FF] to-[#E8EEFF]">
+    <div className={`relative flex h-full flex-col overflow-y-auto phone-scroll bg-gradient-to-b ${nightMode ? "from-[#24183A] via-[#2A2050] to-[#161226]" : "from-[#F8E7D6] via-[#F6E3FF] to-[#E8EEFF]"}`}>
       <div className="flex items-center justify-between px-5 pt-12">
         <IconBtn onClick={() => { ambient.stopAll(); setTab("home"); }}>
           <ChevronLeft size={18} />
@@ -800,7 +932,7 @@ function TimerScreen() {
         </IconBtn>
       </div>
       <div className="mt-3 flex justify-center">
-        <span className="rounded-full bg-white/70 px-3 py-1 text-xs font-medium text-navy/70">
+        <span className="rounded-full bg-card/70 px-3 py-1 text-xs font-medium text-ink/70">
           {timer.title}
         </span>
       </div>
@@ -813,13 +945,13 @@ function TimerScreen() {
 
       <div className="mt-2 text-center">
         <p className="text-lg font-medium">{cue}</p>
-        <p className="mt-1 font-semibold tabular-nums tracking-tight text-navy" style={{ fontSize: 64, lineHeight: 1 }}>
+        <p className="mt-1 font-semibold tabular-nums tracking-tight text-ink" style={{ fontSize: 64, lineHeight: 1 }}>
           {mm}:{ss}
         </p>
         <p className="text-sm text-muted">Time remaining</p>
       </div>
 
-      <div className="mx-5 mt-4 rounded-[24px] bg-white/80 p-4">
+      <div className="mx-5 mt-4 rounded-[24px] bg-card/80 p-4">
         <div className="flex items-start gap-3">
           <div className="grid h-10 w-10 place-items-center rounded-2xl bg-mist">
             <Wind size={18} />
@@ -830,28 +962,49 @@ function TimerScreen() {
           </div>
         </div>
         <div className="mt-3 h-1 overflow-hidden rounded-full bg-sand">
-          <div className="h-full bg-navy transition-all" style={{ width: `${progress * 100}%` }} />
+          <div className="h-full bg-btn transition-all" style={{ width: `${progress * 100}%` }} />
         </div>
       </div>
 
       <div className="mt-4 flex items-center justify-center gap-3 px-5">
         <button
           onClick={toggleRun}
-          className="flex h-14 flex-1 items-center justify-center gap-2 rounded-full bg-navy font-semibold text-white"
+          className="flex h-14 flex-1 items-center justify-center gap-2 rounded-full bg-btn font-semibold text-btnfg"
         >
           {running ? <Pause size={18} /> : <Play size={18} />}
           {running ? "Pause" : startedAt.current ? "Resume" : "Begin"}
         </button>
-        <button onClick={endEarly} className="h-14 flex-1 rounded-full bg-white font-semibold ring-1 ring-black/5">
+        <button onClick={endEarly} className="h-14 flex-1 rounded-full bg-card font-semibold ring-1 ring-black/5">
           End session
         </button>
       </div>
 
+      <div className="mx-5 mt-3">
+        <p className="mb-2 text-xs font-semibold uppercase tracking-wider text-muted">Choose a sound</p>
+        <div className="grid grid-cols-3 gap-2">
+          {SOUND_SCENES.map((sc) => {
+            const active = scene === sc.id;
+            return (
+              <button
+                key={sc.id}
+                type="button"
+                onClick={() => pickScene(sc.id)}
+                className={`rounded-[22px] bg-gradient-to-br ${sc.wash} p-2.5 text-left ring-2 ${active ? "ring-ink" : "ring-transparent"}`}
+              >
+                <sc.icon size={16} />
+                <p className="mt-1 text-[11px] font-semibold leading-tight">{sc.name}</p>
+                <p className="text-[9px] leading-snug text-ink/60">{sc.hint}</p>
+              </button>
+            );
+          })}
+        </div>
+      </div>
+
       <button
         onClick={() => setMixer((v) => !v)}
-        className="mt-3 text-center text-sm font-medium text-navy/70"
+        className="mt-3 text-center text-sm font-medium text-ink/70"
       >
-        {mixer ? "Hide ambient mix" : "Ambient mix"}
+        {mixer ? "Hide fine mix" : "Fine mix"}
       </button>
 
       <AnimatePresence>
@@ -860,24 +1013,37 @@ function TimerScreen() {
             initial={{ y: 24, opacity: 0 }}
             animate={{ y: 0, opacity: 1 }}
             exit={{ y: 24, opacity: 0 }}
-            className="mx-5 mb-6 mt-3 rounded-[24px] bg-white/90 p-4"
+            className="mx-5 mb-6 mt-3 rounded-[24px] bg-card/90 p-4"
           >
-            {SOUNDS.map((s) => (
-              <div key={s.id} className="mb-3 flex items-center gap-3 last:mb-0">
-                <s.icon size={16} />
-                <span className="w-14 text-sm">{s.name}</span>
-                <input
-                  type="range"
-                  min={0}
-                  max={1}
-                  step={0.01}
-                  value={vols[s.id]}
-                  onChange={(e) => applyVol(s.id, Number(e.target.value))}
-                  className="flex-1"
-                />
-                <span className="w-8 text-right text-xs text-muted">{Math.round(vols[s.id] * 100)}</span>
-              </div>
-            ))}
+            <p className="mb-3 text-xs text-muted">
+              {running ? "Blend tracks on top of your scene." : "Press Begin to hear sound. Pause stops every track."}
+            </p>
+            {SOUNDS.map((s) => {
+              const on = (vols[s.id] ?? 0) > 0.05;
+              return (
+                <div key={s.id} className="mb-3 flex items-center gap-3 last:mb-0">
+                  <button
+                    type="button"
+                    onClick={() => toggleSound(s.id)}
+                    className={`grid h-9 w-9 place-items-center rounded-full ${on ? "bg-btn text-btnfg" : "bg-mist text-ink/70"}`}
+                    aria-label={`${on ? "Mute" : "Enable"} ${s.name}`}
+                  >
+                    <s.icon size={16} />
+                  </button>
+                  <span className="w-12 text-sm">{s.name}</span>
+                  <input
+                    type="range"
+                    min={0}
+                    max={1}
+                    step={0.01}
+                    value={vols[s.id] ?? 0}
+                    onChange={(e) => applyVol(s.id, Number(e.target.value))}
+                    className="flex-1"
+                  />
+                  <span className="w-8 text-right text-xs text-muted">{Math.round((vols[s.id] ?? 0) * 100)}</span>
+                </div>
+              );
+            })}
             <button
               onClick={() => {
                 setLeft(0);
@@ -896,8 +1062,10 @@ function TimerScreen() {
 function SettingsSheet({ open, onClose }: { open: boolean; onClose: () => void }) {
   const reminders = useStore((s) => s.reminders);
   const quietHours = useStore((s) => s.quietHours);
+  const nightMode = useStore((s) => s.nightMode);
   const toggleReminders = useStore((s) => s.toggleReminders);
   const toggleQuietHours = useStore((s) => s.toggleQuietHours);
+  const toggleNightMode = useStore((s) => s.toggleNightMode);
 
   if (!open) return null;
   return (
@@ -906,7 +1074,7 @@ function SettingsSheet({ open, onClose }: { open: boolean; onClose: () => void }
         initial={{ y: 30, opacity: 0 }}
         animate={{ y: 0, opacity: 1 }}
         onClick={(e) => e.stopPropagation()}
-        className="rounded-[28px] bg-white p-5 shadow-card"
+        className="rounded-[28px] bg-card p-5 shadow-card"
       >
         <div className="mb-4 flex items-center justify-between">
           <div>
@@ -929,6 +1097,13 @@ function SettingsSheet({ open, onClose }: { open: boolean; onClose: () => void }
             on: quietHours,
             toggle: toggleQuietHours,
             icon: CloudRain
+          },
+          {
+            title: "Night mode",
+            sub: nightMode ? "Soft dark, easier on the eyes" : "Daylight pastels",
+            on: nightMode,
+            toggle: toggleNightMode,
+            icon: nightMode ? Sun : Moon
           }
         ].map((row) => (
           <div key={row.title} className="flex items-center gap-3 border-t border-sand py-3 first:border-t-0">
@@ -941,7 +1116,7 @@ function SettingsSheet({ open, onClose }: { open: boolean; onClose: () => void }
               onClick={row.toggle}
               className={`h-7 w-12 rounded-full p-0.5 ${row.on ? "bg-butter" : "bg-[#E6E0D6]"}`}
             >
-              <span className={`block h-6 w-6 rounded-full bg-white shadow ${row.on ? "ml-5" : ""}`} />
+              <span className={`block h-6 w-6 rounded-full bg-card shadow ${row.on ? "ml-5" : ""}`} />
             </button>
           </div>
         ))}
@@ -956,7 +1131,7 @@ function SettingsSheet({ open, onClose }: { open: boolean; onClose: () => void }
           <Sparkles size={18} className="text-muted" />
           <div className="flex-1">
             <p className="text-sm font-semibold">Appearance</p>
-            <p className="text-xs text-muted">Light mode</p>
+            <p className="text-xs text-muted">{nightMode ? "Night" : "Daylight"}</p>
           </div>
         </div>
       </motion.div>
@@ -968,6 +1143,7 @@ function BottomNav() {
   const tab = useStore((s) => s.tab);
   const setTab = useStore((s) => s.setTab);
   const prepareTimer = useStore((s) => s.prepareTimer);
+  const [compact, setCompact] = useState(false);
   const items: { id: Tab; label: string; icon: typeof Home }[] = [
     { id: "home", label: "Home", icon: Home },
     { id: "explore", label: "Explore", icon: Compass },
@@ -976,42 +1152,111 @@ function BottomNav() {
     { id: "profile", label: "You", icon: User }
   ];
 
+  useEffect(() => {
+    const root = document.querySelector(".phone-scroll");
+    if (!root) {
+      setCompact(false);
+      return;
+    }
+    const onScroll = () => setCompact(root.scrollTop > 36);
+    onScroll();
+    root.addEventListener("scroll", onScroll, { passive: true });
+    return () => root.removeEventListener("scroll", onScroll);
+  }, [tab]);
+
+  const startTimer = () =>
+    prepareTimer({
+      minutes: 25,
+      kind: "deep",
+      title: "Deep work",
+      cue: "Find a rhythm that feels easy."
+    });
+
+  const spring = { type: "spring" as const, stiffness: 380, damping: 28, mass: 0.8 };
+
   return (
-    <div className="absolute bottom-0 left-0 right-0 z-20 px-4 pb-[max(12px,env(safe-area-inset-bottom))] pt-2">
-      <div className="relative flex items-center justify-around rounded-[28px] bg-white/95 px-2 py-2 shadow-card backdrop-blur">
+    <div className="pointer-events-none absolute bottom-0 left-0 right-0 z-20 flex justify-center pb-[max(12px,env(safe-area-inset-bottom))] pt-3">
+      <motion.nav
+        layout
+        transition={spring}
+        animate={{
+          width: compact ? "74%" : "92%",
+          borderRadius: compact ? 40 : 28,
+          paddingLeft: compact ? 10 : 8,
+          paddingRight: compact ? 10 : 8,
+          paddingTop: compact ? 8 : 10,
+          paddingBottom: compact ? 8 : 10,
+          y: compact ? 4 : 0
+        }}
+        className="pointer-events-auto relative flex items-end justify-between bg-card/85 shadow-[0_18px_40px_rgba(40,20,80,0.16)] backdrop-blur-2xl"
+      >
         {items.map((it) => {
           const active = tab === it.id;
           if (it.id === "timer") {
             return (
-              <button
+              <motion.button
                 key={it.id}
-                onClick={() =>
-                  prepareTimer({
-                    minutes: 25,
-                    kind: "deep",
-                    title: "Deep work",
-                    cue: "Find a rhythm that feels easy."
-                  })
-                }
-                className="-mt-7 grid h-14 w-14 place-items-center rounded-full bg-navy text-white shadow-fab"
+                layout
+                transition={spring}
+                whileTap={{ scale: 0.88, rotate: -8 }}
+                onClick={startTimer}
+                animate={{
+                  width: compact ? 46 : tab === "home" ? 68 : 56,
+                  height: compact ? 46 : tab === "home" ? 68 : 56,
+                  y: compact ? -14 : -26
+                }}
+                className="grid shrink-0 place-items-center rounded-full bg-btn text-btnfg shadow-fab"
                 aria-label="Start timer"
               >
-                <Play size={20} fill="white" />
-              </button>
+                <motion.span
+                  animate={{ scale: compact ? 0.85 : 1 }}
+                  transition={spring}
+                  className="grid place-items-center"
+                >
+                  <Play size={compact ? 16 : 22} fill="currentColor" />
+                </motion.span>
+              </motion.button>
             );
           }
           return (
-            <button
+            <motion.button
               key={it.id}
+              layout
+              whileTap={{ scale: 0.86 }}
               onClick={() => setTab(it.id)}
-              className={`flex w-14 flex-col items-center gap-0.5 py-1 text-[10px] ${active ? "text-navy" : "text-muted"}`}
+              className={`relative flex h-12 flex-1 flex-col items-center justify-center ${active ? "text-ink" : "text-muted"}`}
             >
-              <it.icon size={20} strokeWidth={active ? 2.4 : 1.8} />
-              {it.label}
-            </button>
+              {active && (
+                <motion.span
+                  layoutId="nav-pill"
+                  transition={spring}
+                  className="absolute inset-x-1 top-0 h-full rounded-full bg-lavender/35"
+                />
+              )}
+              <motion.span
+                animate={{ y: active ? -2 : 0, scale: active ? 1.12 : 1 }}
+                transition={spring}
+                className="relative z-10"
+              >
+                <it.icon size={compact ? 18 : 20} strokeWidth={active ? 2.6 : 1.8} />
+              </motion.span>
+              <AnimatePresence initial={false}>
+                {!compact && (
+                  <motion.span
+                    initial={{ opacity: 0, y: 6, height: 0 }}
+                    animate={{ opacity: 1, y: 0, height: 12 }}
+                    exit={{ opacity: 0, y: 6, height: 0 }}
+                    transition={{ duration: 0.18 }}
+                    className="relative z-10 text-[10px] font-semibold"
+                  >
+                    {it.label}
+                  </motion.span>
+                )}
+              </AnimatePresence>
+            </motion.button>
           );
         })}
-      </div>
+      </motion.nav>
     </div>
   );
 }
@@ -1046,7 +1291,7 @@ export default function LumoozApp() {
       {!hydrateDone ? (
         <div className="flex h-full flex-col items-center justify-center bg-gradient-to-b from-[#F7EFE4] to-[#E7D7FF]">
           <Buddy id="mallow" size={140} mood="happy" breathing />
-          <p className="mt-4 text-sm font-semibold tracking-[0.22em] text-navy/70">LUMOOZ</p>
+          <p className="mt-4 text-sm font-semibold tracking-[0.22em] text-ink/70">LUMOOZ</p>
         </div>
       ) : !hasOnboarded ? (
         <Onboarding />

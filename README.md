@@ -8,7 +8,7 @@ LumooZ is a local-first web app inspired by calming wellness UI (Daylight / Soft
 
 - Onboarding: name + 6 Focus Buddies (Terra, Mallow, Blueprint, Sprout, Clover, Sage)
 - Home dashboard with daily balance ring, stats, and today’s gentle plan
-- Focus timer with breathing animation, pause/end, and ambient mixer (rain, cafe, forest, waves)
+- Focus timer with breathing animation, pause/end, and ambient mixer (rain, cafe, forest, waves, lofi)
 - Weekly insights and “what helped”
 - Profile, streak, focus points, and a kind accessory shop
 - Everything persists locally on the device
@@ -23,6 +23,19 @@ Next.js 14 · TypeScript · Tailwind CSS · Zustand · Framer Motion
 npm install
 npm run dev
 ```
+
+## Ambient sounds
+
+Real loops in `public/sounds/` (not synthesized noise). Pause stops every track.
+
+| Track | Source | License |
+| --- | --- | --- |
+| Rain | Mixkit — Light rain loop | Mixkit Sound Effects Free License |
+| Cafe | Google Assistant sound library — Coffee shop | CC BY 4.0 |
+| Forest | Mixkit — Birds in the spring forest | Mixkit Sound Effects Free License |
+| Waves | Mixkit — Sea waves loop | Mixkit Sound Effects Free License |
+| Lofi | Mixkit — Sweet September by Arulo | Mixkit Music Free License |
+| Storm | Mixkit — Thunderstorm and rain loop | Mixkit Sound Effects Free License |
 
 ## Product copy
 

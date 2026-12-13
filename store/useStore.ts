@@ -37,6 +37,7 @@ type State = {
   equipped: AccessoryId[];
   reminders: boolean;
   quietHours: boolean;
+  nightMode: boolean;
   tab: Tab;
   timer: TimerConfig;
   hydrateDone: boolean;
@@ -50,6 +51,8 @@ type State = {
   toggleEquip: (id: AccessoryId) => void;
   toggleReminders: () => void;
   toggleQuietHours: () => void;
+  toggleNightMode: () => void;
+  setNightMode: (night: boolean) => void;
   resetData: () => void;
 };
 
@@ -60,12 +63,13 @@ const defaults = {
   totalFocusMinutes: 0,
   currentStreak: 0,
   lastSessionDate: null as string | null,
-  focusPoints: 0,
+  focusPoints: 2000,
   sessions: [] as SessionRecord[],
   owned: [] as AccessoryId[],
   equipped: [] as AccessoryId[],
   reminders: true,
   quietHours: true,
+  nightMode: false,
   tab: "home" as Tab,
   timer: {
     minutes: 25,
@@ -81,7 +85,13 @@ export const useStore = create<State>()(
       ...defaults,
       hydrateDone: false,
       completeOnboarding: (name, avatarId) =>
-        set({ hasOnboarded: true, name: name.trim() || "Friend", avatarId, tab: "home" }),
+        set({
+          hasOnboarded: true,
+          name: name.trim() || "Friend",
+          avatarId,
+          tab: "home",
+          focusPoints: Math.max(get().focusPoints, 2000)
+        }),
       updateAvatar: (avatarId) => set({ avatarId }),
       setName: (name) => set({ name }),
       setTab: (tab) => set({ tab }),
@@ -136,10 +146,20 @@ export const useStore = create<State>()(
       },
       toggleReminders: () => set({ reminders: !get().reminders }),
       toggleQuietHours: () => set({ quietHours: !get().quietHours }),
+      toggleNightMode: () => set({ nightMode: !get().nightMode }),
+      setNightMode: (nightMode) => set({ nightMode }),
       resetData: () => set({ ...defaults, hydrateDone: true })
     }),
     {
       name: "lumooz-store-v1",
+      merge: (persisted, current) => {
+        const p = (persisted ?? {}) as Partial<State>;
+        return {
+          ...current,
+          ...p,
+          focusPoints: Math.max(p.focusPoints ?? 0, 2000)
+        };
+      },
       partialize: (s) => ({
         hasOnboarded: s.hasOnboarded,
         name: s.name,
@@ -152,10 +172,14 @@ export const useStore = create<State>()(
         owned: s.owned,
         equipped: s.equipped,
         reminders: s.reminders,
-        quietHours: s.quietHours
+        quietHours: s.quietHours,
+        nightMode: s.nightMode
       }),
-      onRehydrateStorage: () => () => {
-        useStore.setState({ hydrateDone: true });
+      onRehydrateStorage: () => (state) => {
+        useStore.setState({
+          hydrateDone: true,
+          focusPoints: Math.max(state?.focusPoints ?? 0, 2000)
+        });
       }
     }
   )

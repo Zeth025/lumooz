@@ -5,17 +5,20 @@ const config: Config = {
   theme: {
     extend: {
       colors: {
-        cream: "#FBF7F2",
-        mist: "#F4F1EA",
-        navy: "#1A1C29",
-        ink: "#2C2F3A",
-        muted: "#8A8494",
+        cream: "rgb(var(--c-cream) / <alpha-value>)",
+        card: "rgb(var(--c-card) / <alpha-value>)",
+        navy: "rgb(var(--c-navy) / <alpha-value>)",
+        ink: "rgb(var(--c-ink) / <alpha-value>)",
+        muted: "rgb(var(--c-muted) / <alpha-value>)",
+        mist: "rgb(var(--c-mist) / <alpha-value>)",
+        sand: "rgb(var(--c-sand) / <alpha-value>)",
+        btn: "rgb(var(--c-btn) / <alpha-value>)",
+        btnfg: "rgb(var(--c-btnfg) / <alpha-value>)",
         lavender: "#B4A0FF",
         lilac: "#C9B8FF",
         butter: "#FFE58F",
         mint: "#A8E6CF",
-        peach: "#FFD7C2",
-        sand: "#F3E7D8"
+        peach: "#FFD7C2"
       },
       fontFamily: {
         sans: ["var(--font-jakarta)", "system-ui", "sans-serif"]

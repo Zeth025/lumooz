@@ -1,123 +1,136 @@
 "use client";
 
-import type { AccessoryId, BuddyId, Mood } from "@/lib/buddies";
+import { useRef, useState, type KeyboardEvent, type MouseEvent } from "react";
+import type { AccessoryId, BuddyId } from "@/lib/buddies";
 import { getBuddy } from "@/lib/buddies";
+import { playBuddyChirp } from "@/lib/audio";
 
 type Props = {
   id: BuddyId | string;
   size?: number;
-  mood?: Mood;
+  mood?: "happy" | "calm" | "sad";
   breathing?: boolean;
   accessories?: AccessoryId[];
   className?: string;
+  interactive?: boolean;
 };
+
+const BUDDIES_OK: BuddyId[] = ["terra", "mallow", "blueprint", "sprout", "clover", "sage"];
+
+type Slot = { top: string; left: string; w: string; rotate?: number; behind?: boolean; z?: number };
+
+const BASE_GEAR: Record<AccessoryId, Slot> = {
+  cape: { top: "42%", left: "4%", w: "92%", behind: true },
+  hat: { top: "-6%", left: "18%", w: "64%" },
+  headphones: { top: "6%", left: "6%", w: "88%" },
+  glasses: { top: "20%", left: "20%", w: "60%" },
+  bow: { top: "-8%", left: "28%", w: "44%" },
+  flower: { top: "4%", left: "58%", w: "34%" },
+  star: { top: "2%", left: "6%", w: "32%" },
+  leaf: { top: "-10%", left: "28%", w: "44%" },
+  scarf: { top: "52%", left: "16%", w: "68%" },
+  blush: { top: "28%", left: "24%", w: "52%" }
+};
+
+const TWEAK: Partial<Record<BuddyId, Partial<Record<AccessoryId, Partial<Slot>>>>> = {
+  sage: {
+    hat: { top: "-12%", w: "58%", left: "21%" },
+    glasses: { top: "10%" },
+    headphones: { top: "-2%" },
+    scarf: { top: "38%" }
+  },
+  clover: {
+    hat: { top: "-18%" },
+    bow: { top: "-16%" },
+    headphones: { top: "10%" },
+    glasses: { top: "28%" }
+  },
+  sprout: {
+    glasses: { top: "18%", left: "12%", w: "48%" },
+    hat: { top: "-8%", left: "10%", w: "50%" },
+    headphones: { top: "4%", left: "2%", w: "70%" }
+  },
+  terra: {
+    glasses: { top: "14%" },
+    hat: { top: "-10%" }
+  }
+};
+
+function slotFor(buddy: BuddyId, acc: AccessoryId): Slot {
+  return { ...BASE_GEAR[acc], ...(TWEAK[buddy]?.[acc] ?? {}) };
+}
 
 export default function Buddy({
   id,
   size = 140,
-  mood = "calm",
   breathing = false,
   accessories = [],
-  className = ""
+  className = "",
+  interactive = true
 }: Props) {
   const buddy = getBuddy(id);
-  const has = (a: AccessoryId) => accessories.includes(a);
-  const eyeY = mood === "sad" ? 0.52 : 0.5;
-  const mouth = mood === "happy" ? "smile" : mood === "sad" ? "sad" : "calm";
-  const tall = id === "sage" || id === "blueprint";
-  const bodyRx = tall ? 38 : 46;
-  const bodyRy = tall ? 48 : 42;
-  const bodyCy = tall ? 58 : 62;
+  const key = (BUDDIES_OK.includes(id as BuddyId) ? id : "mallow") as BuddyId;
+  const [pop, setPop] = useState(false);
+  const timer = useRef<number | null>(null);
+  const behind = accessories.filter((a) => slotFor(key, a).behind);
+  const front = accessories.filter((a) => !slotFor(key, a).behind);
+
+  const onTap = (e: MouseEvent | KeyboardEvent) => {
+    if (!interactive) return;
+    e.stopPropagation();
+    playBuddyChirp(key);
+    setPop(true);
+    if (timer.current) window.clearTimeout(timer.current);
+    timer.current = window.setTimeout(() => setPop(false), 480);
+  };
+
+  const layer = (list: AccessoryId[]) =>
+    list.map((a) => {
+      const s = slotFor(key, a);
+      return (
+        <img
+          key={a}
+          src={`/shop/${a}.png?v=2`}
+          alt=""
+          draggable={false}
+          className="pointer-events-none absolute object-contain select-none"
+          style={{
+            top: s.top,
+            left: s.left,
+            width: s.w,
+            transform: s.rotate ? `rotate(${s.rotate}deg)` : undefined
+          }}
+        />
+      );
+    });
 
   return (
     <div
-      className={`${breathing ? "breathe" : "floaty"} ${className}`}
+      role={interactive ? "button" : undefined}
+      tabIndex={interactive ? 0 : undefined}
+      aria-label={interactive ? `Play ${buddy.name}'s sound` : undefined}
+      onClick={onTap}
+      onKeyDown={(e) => {
+        if (e.key === "Enter" || e.key === " ") {
+          e.preventDefault();
+          onTap(e);
+        }
+      }}
+      className={`${pop ? `buddy-pop buddy-pop-${key}` : breathing ? "breathe" : "floaty"} ${interactive ? "cursor-pointer" : ""} ${className}`}
       style={{ width: size, height: size, position: "relative" }}
     >
-      <svg viewBox="0 0 100 110" width={size} height={size} fill="none">
-        <defs>
-          <radialGradient id={`g-${buddy.id}`} cx="35%" cy="30%" r="70%">
-            <stop offset="0%" stopColor={buddy.highlight} />
-            <stop offset="55%" stopColor={buddy.color} />
-            <stop offset="100%" stopColor={buddy.accent} />
-          </radialGradient>
-          <filter id={`s-${buddy.id}`} x="-20%" y="-20%" width="140%" height="140%">
-            <feDropShadow dx="0" dy="6" stdDeviation="4" floodColor={buddy.accent} floodOpacity="0.28" />
-          </filter>
-        </defs>
-
-        {id === "sprout" && (
-          <>
-            <ellipse cx="32" cy="22" rx="10" ry="16" fill="#7BBF6A" transform="rotate(-18 32 22)" />
-            <ellipse cx="68" cy="22" rx="10" ry="16" fill="#8FD37C" transform="rotate(18 68 22)" />
-          </>
-        )}
-        {id === "clover" && (
-          <>
-            <ellipse cx="30" cy="20" rx="9" ry="20" fill={buddy.color} />
-            <ellipse cx="70" cy="20" rx="9" ry="20" fill={buddy.color} />
-            <ellipse cx="30" cy="12" rx="5" ry="6" fill={buddy.highlight} />
-            <ellipse cx="70" cy="12" rx="5" ry="6" fill={buddy.highlight} />
-          </>
-        )}
-
-        {has("leaf") && (
-          <ellipse cx="50" cy="14" rx="11" ry="8" fill="#8FD37C" />
-        )}
-        {has("hat") && (
-          <>
-            <ellipse cx="50" cy="28" rx="28" ry="8" fill="#1A1C29" />
-            <rect x="32" y="8" width="36" height="22" rx="10" fill="#1A1C29" />
-            <rect x="36" y="22" width="28" height="6" rx="3" fill="#FFE58F" />
-          </>
-        )}
-
-        <ellipse cx="50" cy={bodyCy} rx={bodyRx} ry={bodyRy} fill={`url(#g-${buddy.id})`} filter={`url(#s-${buddy.id})`} />
-        <ellipse cx="38" cy={bodyCy - 14} rx="14" ry="8" fill="#fff" opacity="0.35" />
-
-        {id === "terra" && (
-          <>
-            <ellipse cx="34" cy="100" rx="8" ry="5" fill={buddy.accent} />
-            <ellipse cx="66" cy="100" rx="8" ry="5" fill={buddy.accent} />
-          </>
-        )}
-
-        {mood === "calm" || mood === "happy" ? (
-          <>
-            <path d={`M34 ${44 + eyeY * 8}c2.5 4 8 4 10.5 0`} stroke="#1A1C29" strokeWidth="3.2" strokeLinecap="round" />
-            <path d={`M56 ${44 + eyeY * 8}c2.5 4 8 4 10.5 0`} stroke="#1A1C29" strokeWidth="3.2" strokeLinecap="round" />
-          </>
-        ) : (
-          <>
-            <circle cx="38" cy="54" r="3.2" fill="#1A1C29" />
-            <circle cx="62" cy="54" r="3.2" fill="#1A1C29" />
-          </>
-        )}
-
-        {mouth === "smile" && (
-          <path d="M40 68c3.5 7 16.5 7 20 0" stroke="#1A1C29" strokeWidth="2.6" strokeLinecap="round" />
-        )}
-        {mouth === "calm" && (
-          <path d="M44 68c2.5 4 9.5 4 12 0" stroke="#1A1C29" strokeWidth="2.4" strokeLinecap="round" />
-        )}
-        {mouth === "sad" && (
-          <path d="M42 72c4-4 12-4 16 0" stroke="#1A1C29" strokeWidth="2.4" strokeLinecap="round" />
-        )}
-
-        {has("glasses") && (
-          <>
-            <circle cx="38" cy="54" r="9" stroke="#1A1C29" strokeWidth="2.2" fill="none" />
-            <circle cx="62" cy="54" r="9" stroke="#1A1C29" strokeWidth="2.2" fill="none" />
-            <path d="M47 54h6" stroke="#1A1C29" strokeWidth="2" />
-          </>
-        )}
-        {has("scarf") && (
-          <>
-            <ellipse cx="50" cy="86" rx="28" ry="8" fill="#B4A0FF" />
-            <rect x="58" y="86" width="10" height="18" rx="5" fill="#9B84F0" />
-          </>
-        )}
-      </svg>
+      <div
+        className="pointer-events-none absolute left-[18%] right-[18%] bottom-[4%] h-[10%] rounded-[100%] opacity-25"
+        style={{ background: buddy.accent, filter: "blur(6px)" }}
+      />
+      {layer(behind)}
+      <img
+        src={`/buddies/${key}.png?v=3`}
+        alt={buddy.name}
+        draggable={false}
+        className="relative z-[1] h-full w-full object-contain select-none"
+      />
+      <div className="absolute inset-0 z-[2]">{layer(front)}</div>
     </div>
   );
 }
