@@ -49,6 +49,7 @@ type State = {
   completeSession: (durationMinutes: number, ambientSoundsUsed: string[]) => void;
   buyAccessory: (id: AccessoryId) => boolean;
   toggleEquip: (id: AccessoryId) => void;
+  unequipAll: () => void;
   toggleReminders: () => void;
   toggleQuietHours: () => void;
   toggleNightMode: () => void;
@@ -144,6 +145,7 @@ export const useStore = create<State>()(
           : [...get().equipped, id];
         set({ equipped });
       },
+      unequipAll: () => set({ equipped: [] }),
       toggleReminders: () => set({ reminders: !get().reminders }),
       toggleQuietHours: () => set({ quietHours: !get().quietHours }),
       toggleNightMode: () => set({ nightMode: !get().nightMode }),
