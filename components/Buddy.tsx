@@ -45,7 +45,7 @@ const FIT: Record<
   mallow: {
     hat: { top: "-8%", left: "30%", w: "46%" },
     headphones: { top: "2%", left: "22%", w: "58%" },
-    glasses: { top: "18.8%", left: "40.1%", w: "41.5%" },
+    glasses: { top: "19.9%", left: "41.3%", w: "38.4%" },
     bow: { top: "-2%", left: "42%", w: "24%" },
     leaf: { top: "-14%", left: "32%", w: "36%" },
     flower: { top: "10%", left: "70%", w: "16%" },
@@ -57,7 +57,7 @@ const FIT: Record<
   terra: {
     hat: { top: "-10%", left: "18%", w: "62%" },
     headphones: { top: "0%", left: "12%", w: "74%" },
-    glasses: { top: "20.4%", left: "27.6%", w: "50.5%" },
+    glasses: { top: "22.0%", left: "29.7%", w: "45.3%" },
     bow: { top: "-6%", left: "36%", w: "28%" },
     leaf: { top: "-16%", left: "28%", w: "40%" },
     flower: { top: "12%", left: "68%", w: "17%" },
@@ -69,7 +69,7 @@ const FIT: Record<
   blueprint: {
     hat: { top: "-4%", left: "26%", w: "48%" },
     headphones: { top: "10%", left: "18%", w: "64%" },
-    glasses: { top: "36.1%", left: "26.2%", w: "46.7%" },
+    glasses: { top: "35.7%", left: "22.2%", w: "53.6%" },
     bow: { top: "2%", left: "36%", w: "26%" },
     leaf: { top: "-8%", left: "28%", w: "38%" },
     flower: { top: "26%", left: "64%", w: "16%" },
@@ -81,7 +81,7 @@ const FIT: Record<
   clover: {
     hat: { top: "8%", left: "32%", w: "36%" },
     headphones: { top: "22%", left: "20%", w: "60%" },
-    glasses: { top: "40.1%", left: "31.4%", w: "36.2%" },
+    glasses: { top: "40.3%", left: "30.0%", w: "38.1%" },
     bow: { top: "16%", left: "34%", w: "24%" },
     leaf: { top: "0%", left: "32%", w: "32%" },
     flower: { top: "16%", left: "58%", w: "16%" },
@@ -93,7 +93,7 @@ const FIT: Record<
   sage: {
     hat: { top: "-6%", left: "34%", w: "36%" },
     headphones: { top: "0%", left: "28%", w: "48%" },
-    glasses: { top: "16%", left: "37.7%", w: "31.1%" },
+    glasses: { top: "16.9%", left: "38.5%", w: "28.9%" },
     bow: { top: "-4%", left: "40%", w: "22%" },
     leaf: { top: "-14%", left: "36%", w: "28%" },
     flower: { top: "4%", left: "62%", w: "14%" },
@@ -105,7 +105,7 @@ const FIT: Record<
   sprout: {
     hat: { top: "8%", left: "6%", w: "30%" },
     headphones: { top: "18%", left: "0%", w: "42%" },
-    glasses: { top: "33.1%", left: "5.9%", w: "28.6%" },
+    glasses: { top: "34.3%", left: "7.8%", w: "24.2%" },
     bow: { top: "6%", left: "12%", w: "20%" },
     leaf: { top: "-6%", left: "8%", w: "26%" },
     flower: { top: "18%", left: "28%", w: "14%" },
@@ -159,7 +159,7 @@ export default function Buddy({
       return (
         <img
           key={a}
-          src={`/wear/${a}.png?v=4`}
+          src={`/wear/${a}.png?v=5`}
           alt=""
           draggable={false}
           className="pointer-events-none absolute object-contain select-none drop-shadow-sm"
