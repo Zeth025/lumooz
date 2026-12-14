@@ -1,6 +1,6 @@
 "use client";
 
-export const SOUND_IDS = ["rain", "cafe", "forest", "waves", "lofi", "storm"] as const;
+export const SOUND_IDS = ["rain", "cafe", "forest", "waves", "lofi", "storm", "fire", "wind"] as const;
 export type SoundId = (typeof SOUND_IDS)[number];
 
 export const SOUND_FILES: Record<SoundId, string> = {
@@ -9,7 +9,9 @@ export const SOUND_FILES: Record<SoundId, string> = {
   forest: "/sounds/forest.mp3",
   waves: "/sounds/waves.mp3",
   lofi: "/sounds/lofi.mp3",
-  storm: "/sounds/storm.mp3"
+  storm: "/sounds/storm.mp3",
+  fire: "/sounds/fire.wav",
+  wind: "/sounds/wind.wav"
 };
 
 class AmbientEngine {

@@ -473,11 +473,210 @@ input[type="range"]::-webkit-slider-thumb {
   color: #1a1440;
 }
 
+.fx-stage {
+  pointer-events: none;
+  position: absolute;
+  inset: 0;
+  z-index: 8;
+  overflow: hidden;
+}
+
+.fx-drop {
+  position: absolute;
+  top: -24px;
+  width: 1.5px;
+  height: 11px;
+  border-radius: 999px;
+  background: linear-gradient(to bottom, transparent, rgba(210, 225, 255, 0.85));
+  animation: fx-fall linear infinite;
+}
+.fx-drop-heavy {
+  width: 2px;
+  height: 18px;
+  background: linear-gradient(to bottom, transparent, rgba(190, 210, 255, 0.9));
+}
+@keyframes fx-fall {
+  to {
+    transform: translateY(110%);
+    top: 110%;
+  }
+}
+
+.fx-flash {
+  position: absolute;
+  inset: 0;
+  background: rgba(255, 255, 255, 0.18);
+  animation: fx-flash 5.5s ease-in-out infinite;
+}
+@keyframes fx-flash {
+  0%,
+  86%,
+  92%,
+  100% {
+    opacity: 0;
+  }
+  88% {
+    opacity: 1;
+  }
+  90% {
+    opacity: 0.15;
+  }
+}
+
+.fx-steam {
+  position: absolute;
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.22);
+  filter: blur(4px);
+  animation: fx-steam ease-out infinite;
+}
+@keyframes fx-steam {
+  0% {
+    transform: translateY(0) scale(0.6);
+    opacity: 0.35;
+  }
+  100% {
+    transform: translateY(-120px) scale(1.6);
+    opacity: 0;
+  }
+}
+
+.fx-leaf {
+  position: absolute;
+  top: -16px;
+  width: 10px;
+  height: 7px;
+  border-radius: 0 8px 0 8px;
+  background: #7cbf6a;
+  animation: fx-leaf linear infinite;
+}
+@keyframes fx-leaf {
+  0% {
+    transform: translateY(0) rotate(0deg);
+    opacity: 0.85;
+  }
+  100% {
+    transform: translateY(110%) rotate(220deg);
+    top: 110%;
+    opacity: 0.3;
+  }
+}
+
+.fx-wave {
+  position: absolute;
+  left: -10%;
+  width: 120%;
+  height: 70px;
+  border-radius: 50%;
+  border: 2px solid rgba(140, 190, 255, 0.28);
+  animation: fx-wave 4.8s ease-in-out infinite;
+}
+.fx-wave-a {
+  bottom: 6%;
+}
+.fx-wave-b {
+  bottom: 12%;
+  animation-delay: 1.2s;
+  opacity: 0.7;
+}
+.fx-wave-c {
+  bottom: 18%;
+  animation-delay: 2.2s;
+  opacity: 0.45;
+}
+@keyframes fx-wave {
+  0%,
+  100% {
+    transform: translateX(-6%) scaleY(0.9);
+  }
+  50% {
+    transform: translateX(6%) scaleY(1.08);
+  }
+}
+
+.fx-note {
+  position: absolute;
+  bottom: 18%;
+  font-size: 16px;
+  color: rgba(90, 60, 140, 0.55);
+  animation: fx-note ease-out infinite;
+}
+[data-theme="night"] .fx-note {
+  color: rgba(230, 210, 255, 0.7);
+}
+@keyframes fx-note {
+  0% {
+    transform: translateY(0) rotate(-8deg);
+    opacity: 0;
+  }
+  15% {
+    opacity: 0.8;
+  }
+  100% {
+    transform: translateY(-160px) rotate(12deg);
+    opacity: 0;
+  }
+}
+
+.fx-ember {
+  position: absolute;
+  bottom: 8%;
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: #ffb347;
+  box-shadow: 0 0 8px rgba(255, 140, 40, 0.8);
+  animation: fx-ember ease-out infinite;
+}
+@keyframes fx-ember {
+  0% {
+    transform: translateY(0) scale(1);
+    opacity: 0.9;
+  }
+  100% {
+    transform: translateY(-180px) translateX(12px) scale(0.3);
+    opacity: 0;
+  }
+}
+
+.fx-gust {
+  position: absolute;
+  left: -20%;
+  width: 42px;
+  height: 2px;
+  border-radius: 999px;
+  background: linear-gradient(to right, transparent, rgba(220, 230, 255, 0.55), transparent);
+  animation: fx-gust linear infinite;
+}
+@keyframes fx-gust {
+  0% {
+    transform: translateX(0);
+    opacity: 0;
+  }
+  15% {
+    opacity: 0.7;
+  }
+  100% {
+    transform: translateX(140vw);
+    opacity: 0;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   .legend-foil span,
   .legend-spark,
   .legend-card::before,
-  .ssj-aura {
+  .ssj-aura,
+  .fx-drop,
+  .fx-flash,
+  .fx-steam,
+  .fx-leaf,
+  .fx-wave,
+  .fx-note,
+  .fx-ember,
+  .fx-gust {
     animation: none;
   }
 }

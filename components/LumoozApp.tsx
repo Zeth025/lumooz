@@ -6,8 +6,10 @@ import {
   Bell,
   ChevronLeft,
   ChevronRight,
+  CloudLightning,
   CloudRain,
   Coffee,
+  Flame,
   Home,
   Leaf,
   Pause,
@@ -30,6 +32,7 @@ import {
   Clock
 } from "lucide-react";
 import Buddy from "@/components/Buddy";
+import SceneFX from "@/components/SceneFX";
 import { ACCESSORIES, BUDDIES, getBuddy, type AccessoryId, type BuddyId, type Mood } from "@/lib/buddies";
 import {
   SESSION_KINDS,
@@ -71,64 +74,28 @@ function NickName({ name, className = "" }: { name: string; className?: string }
   );
 }
 
+const QUIET = { lofi: 0, rain: 0, cafe: 0, forest: 0, waves: 0, storm: 0, fire: 0, wind: 0 };
+
 const SOUNDS = [
-  { id: "lofi", name: "Lofi", icon: Music },
-  { id: "rain", name: "Rain", icon: CloudRain },
-  { id: "cafe", name: "Cafe", icon: Coffee },
-  { id: "forest", name: "Forest", icon: Trees },
-  { id: "waves", name: "Waves", icon: Waves },
-  { id: "storm", name: "Storm", icon: Wind }
+  { id: "lofi", icon: Music },
+  { id: "rain", icon: CloudRain },
+  { id: "cafe", icon: Coffee },
+  { id: "forest", icon: Trees },
+  { id: "waves", icon: Waves },
+  { id: "storm", icon: CloudLightning },
+  { id: "fire", icon: Flame },
+  { id: "wind", icon: Wind }
 ];
 
 const SOUND_SCENES = [
-  {
-    id: "lofi",
-    name: "Lofi desk",
-    hint: "Sweet September beat",
-    icon: Music,
-    wash: "from-[#EED9FF] to-[#FFE9B8]",
-    mix: { lofi: 0.7, rain: 0, cafe: 0, forest: 0, waves: 0, storm: 0 }
-  },
-  {
-    id: "rain",
-    name: "Window rain",
-    hint: "Soft rain on glass",
-    icon: CloudRain,
-    wash: "from-[#D7E4FF] to-[#C9B8FF]",
-    mix: { rain: 0.72, cafe: 0, forest: 0, waves: 0, lofi: 0, storm: 0 }
-  },
-  {
-    id: "cafe",
-    name: "Corner cafe",
-    hint: "Cups and murmur",
-    icon: Coffee,
-    wash: "from-[#FFD9C2] to-[#F6E8C8]",
-    mix: { cafe: 0.7, lofi: 0, rain: 0, forest: 0, waves: 0, storm: 0 }
-  },
-  {
-    id: "forest",
-    name: "Morning grove",
-    hint: "Birds in the trees",
-    icon: Trees,
-    wash: "from-[#D4F0D0] to-[#E8F6C8]",
-    mix: { forest: 0.75, rain: 0, cafe: 0, waves: 0, lofi: 0, storm: 0 }
-  },
-  {
-    id: "waves",
-    name: "Quiet shore",
-    hint: "Slow ocean",
-    icon: Waves,
-    wash: "from-[#C8E8FF] to-[#D7D4FF]",
-    mix: { waves: 0.72, rain: 0, cafe: 0, forest: 0, lofi: 0, storm: 0 }
-  },
-  {
-    id: "storm",
-    name: "Storm study",
-    hint: "Thunder + heavy rain",
-    icon: Wind,
-    wash: "from-[#C9B8FF] to-[#8A7CFF]",
-    mix: { storm: 0.72, rain: 0, cafe: 0, forest: 0, waves: 0, lofi: 0 }
-  }
+  { id: "lofi", icon: Music, wash: "from-[#EED9FF] to-[#FFE9B8]", mix: { ...QUIET, lofi: 0.7 } },
+  { id: "rain", icon: CloudRain, wash: "from-[#D7E4FF] to-[#C9B8FF]", mix: { ...QUIET, rain: 0.72 } },
+  { id: "cafe", icon: Coffee, wash: "from-[#FFD9C2] to-[#F6E8C8]", mix: { ...QUIET, cafe: 0.7 } },
+  { id: "forest", icon: Trees, wash: "from-[#D4F0D0] to-[#E8F6C8]", mix: { ...QUIET, forest: 0.75 } },
+  { id: "waves", icon: Waves, wash: "from-[#C8E8FF] to-[#D7D4FF]", mix: { ...QUIET, waves: 0.72 } },
+  { id: "storm", icon: CloudLightning, wash: "from-[#C9B8FF] to-[#8A7CFF]", mix: { ...QUIET, storm: 0.72 } },
+  { id: "fire", icon: Flame, wash: "from-[#FFD0A8] to-[#F6C8A0]", mix: { ...QUIET, fire: 0.7 } },
+  { id: "wind", icon: Wind, wash: "from-[#D7E8FF] to-[#E8EEF8]", mix: { ...QUIET, wind: 0.7 } }
 ];
 
 function moodFor(streak: number, last: string | null): Mood {
@@ -332,11 +299,11 @@ function Onboarding() {
             <h2 className="text-[28px] font-semibold leading-tight text-ink">{t("on.pick")}</h2>
             <p className="mt-2 text-sm text-muted">{t("on.pickSub")}</p>
             <div className="mt-4 flex flex-col items-center">
-              <p className="speech-bubble mb-2">{getBuddy(avatar).lines[0]}</p>
+              <p className="speech-bubble mb-2">{t(`buddy.${avatar}.line0`)}</p>
               <Buddy id={avatar} size={140} mood="happy" breathing />
             </div>
             <p className="mt-1 text-center text-lg font-semibold">{getBuddy(avatar).name}</p>
-            <p className="text-center text-sm text-muted">{getBuddy(avatar).about}</p>
+            <p className="text-center text-sm text-muted">{t(`buddy.${avatar}.about`)}</p>
             <div className="mt-4 grid grid-cols-3 gap-2.5">
               {BUDDIES.map((b) => (
                 <button
@@ -697,7 +664,7 @@ function ProfileScreen() {
   const shopItems = ACCESSORIES.filter((a) => shopTone === "all" || a.tone === shopTone);
   const pal = getBuddy(avatarId);
   const [lineI, setLineI] = useState(0);
-  const line = pal.lines[lineI % pal.lines.length];
+  const line = t(`buddy.${pal.id}.line${lineI % 3}`);
 
   return (
     <div className="phone-scroll h-full overflow-y-auto px-5 pb-28 pt-12">
@@ -727,8 +694,8 @@ function ProfileScreen() {
         <p className="mt-1 text-xl font-semibold">
           <NickName name={name} />
         </p>
-        <p className="text-sm text-muted">{t("profile.with", { name: pal.name, role: pal.role })}</p>
-        <p className="mx-auto mt-2 max-w-[280px] text-[12px] leading-relaxed text-ink/65">{pal.about}</p>
+        <p className="text-sm text-muted">{t("profile.with", { name: pal.name, role: t(`buddy.${pal.id}.role`) })}</p>
+        <p className="mx-auto mt-2 max-w-[280px] text-[12px] leading-relaxed text-ink/65">{t(`buddy.${pal.id}.about`)}</p>
         <div className="mt-4 grid grid-cols-3 gap-2">
           <div className="rounded-2xl bg-card py-3">
             <p className="text-lg font-semibold">{streak}</p>
@@ -921,14 +888,7 @@ function TimerScreen() {
   const [cue, setCue] = useState(timer.cue);
   const [mixer, setMixer] = useState(false);
   const [scene, setScene] = useState("lofi");
-  const [vols, setVols] = useState<Record<string, number>>({
-    rain: 0,
-    cafe: 0,
-    forest: 0,
-    waves: 0,
-    lofi: 0.7,
-    storm: 0
-  });
+  const [vols, setVols] = useState<Record<string, number>>({ ...QUIET, lofi: 0.7 });
   const startedAt = useRef<number | null>(null);
   const elapsedRef = useRef(0);
 
@@ -1028,7 +988,9 @@ function TimerScreen() {
   };
 
   return (
-    <div className={`relative flex h-full flex-col overflow-y-auto phone-scroll bg-gradient-to-b ${nightMode ? "from-[#24183A] via-[#2A2050] to-[#161226]" : "from-[#F8E7D6] via-[#F6E3FF] to-[#E8EEFF]"}`}>
+    <div className={`relative h-full overflow-hidden bg-gradient-to-b ${nightMode ? "from-[#24183A] via-[#2A2050] to-[#161226]" : "from-[#F8E7D6] via-[#F6E3FF] to-[#E8EEFF]"}`}>
+      <SceneFX running={running} muted={muted} vols={vols} />
+      <div className="relative z-[9] flex h-full flex-col overflow-y-auto phone-scroll">
       <div className="flex items-center justify-between px-5 pt-12">
         <IconBtn onClick={() => { ambient.stopAll(); setTab("home"); }}>
           <ChevronLeft size={18} />
@@ -1056,8 +1018,7 @@ function TimerScreen() {
           breathing={running}
           accessories={equipped}
           onSpeak={() => {
-            const lines = getBuddy(avatarId).lines;
-            setCue(lines[Math.floor(Math.random() * lines.length)]);
+            setCue(t(`buddy.${avatarId}.line${Math.floor(Math.random() * 3)}`));
           }}
         />
       </div>
@@ -1145,11 +1106,11 @@ function TimerScreen() {
                     type="button"
                     onClick={() => toggleSound(s.id)}
                     className={`grid h-9 w-9 place-items-center rounded-full ${on ? "bg-btn text-btnfg" : "bg-mist text-ink/70"}`}
-                    aria-label={`${on ? "Mute" : "Enable"} ${s.name}`}
+                    aria-label={t(`sound.${s.id}`)}
                   >
                     <s.icon size={16} />
                   </button>
-                  <span className="w-12 text-sm">{s.name}</span>
+                  <span className="w-14 text-sm">{t(`sound.${s.id}`)}</span>
                   <input
                     type="range"
                     min={0}
@@ -1174,6 +1135,7 @@ function TimerScreen() {
           </motion.div>
         )}
       </AnimatePresence>
+      </div>
     </div>
   );
 }
