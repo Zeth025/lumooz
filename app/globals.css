@@ -366,20 +366,20 @@ input[type="range"]::-webkit-slider-thumb {
 @keyframes ssj-flicker {
   0%,
   100% {
-    opacity: 0.88;
+    opacity: 0.9;
     transform: translateX(-50%) scale(1, 1);
   }
   28% {
     opacity: 1;
-    transform: translateX(-50%) scale(1.04, 1.07);
+    transform: translateX(-50%) scale(1.025, 1.035);
   }
   52% {
-    opacity: 0.78;
-    transform: translateX(-50%) scale(0.97, 1.02);
+    opacity: 0.82;
+    transform: translateX(-50%) scale(0.985, 1.01);
   }
   76% {
     opacity: 0.96;
-    transform: translateX(-50%) scale(1.05, 1.03);
+    transform: translateX(-50%) scale(1.02, 1.02);
   }
 }
 
@@ -388,24 +388,24 @@ input[type="range"]::-webkit-slider-thumb {
   position: absolute;
   z-index: 0;
   left: 50%;
-  bottom: -8%;
-  width: 155%;
-  height: 178%;
+  bottom: -2%;
+  width: 128%;
+  height: 114%;
   object-fit: contain;
   object-position: center bottom;
   transform: translateX(-50%);
-  transform-origin: 50% 85%;
+  transform-origin: 50% 90%;
   animation: ssj-flicker 0.82s ease-in-out infinite;
 }
 
 .ssj-aura.rare {
-  filter: drop-shadow(0 0 12px rgba(255, 210, 70, 0.65));
+  filter: drop-shadow(0 0 10px rgba(255, 210, 70, 0.6));
 }
 
 .ssj-aura.legend {
-  width: 168%;
-  height: 190%;
-  filter: drop-shadow(0 0 16px rgba(170, 90, 255, 0.75));
+  width: 136%;
+  height: 120%;
+  filter: drop-shadow(0 0 14px rgba(170, 90, 255, 0.7));
 }
 
 .rare-card {
