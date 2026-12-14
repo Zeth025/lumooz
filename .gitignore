@@ -5,3 +5,8 @@ out
 *.log
 .env*
 *.tsbuildinfo
+.android-signing/
+*.keystore
+*.jks
+*.apk
+*.aab

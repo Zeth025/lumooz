@@ -1,0 +1,8 @@
+[{
+      "relation": ["delegate_permission/common.handle_all_urls"],
+      "target": {
+        "namespace": "android_app",
+        "package_name": "app.lumooz.twa",
+        "sha256_cert_fingerprints": ["C3:1A:3F:48:EB:C1:E5:30:21:3F:55:BB:C6:41:E7:A5:C2:F7:E3:6C:F4:1A:9F:9F:CB:B9:69:F0:81:5D:BD:7A"]
+      }
+    }]

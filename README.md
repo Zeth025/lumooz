@@ -2,7 +2,13 @@
 
 ![LumooZ overview — six Focus Buddies](docs/overview.jpg)
 
-**[Open the app →](https://lumooz.vercel.app)**
+**[Open the app →](https://lumooz.vercel.app)** · **[Download Android APK →](https://github.com/Zeth025/lumooz/releases/latest)**
+
+### Android
+
+1. Grab `LumooZ-1.0.0.apk` from [Releases](https://github.com/Zeth025/lumooz/releases/latest).
+2. Open the file on your phone and allow install from that source if Android asks.
+3. Or in Chrome: open the web app → menu → **Install app**.
 
 A soft focus timer with ambient sound and a Focus Buddy — wellness-first, never guilt-first.
 
