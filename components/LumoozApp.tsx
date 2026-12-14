@@ -40,7 +40,7 @@ import {
   localISODate,
   weekDays
 } from "@/lib/sessions";
-import { ambient, playBuddyChirp } from "@/lib/audio";
+import { ambient, playBuddyChirp, setBuddyVoiceGain } from "@/lib/audio";
 import { useStore, type Tab } from "@/store/useStore";
 import { CUE_KEYS, translate } from "@/lib/i18n";
 import { wearTier } from "@/lib/rarity";
@@ -68,6 +68,7 @@ function NickName({ name, className = "" }: { name: string; className?: string }
       <span className="legend-foil" aria-hidden>
         <span />
       </span>
+      <i className={`nick-gem ${tier}`} aria-hidden />
       <span className="relative z-[1]">{name}</span>
       <span className="nick-pill relative z-[1]">{t(tier === "legend" ? "shop.legend" : "shop.rare")}</span>
     </span>
@@ -151,12 +152,16 @@ function ProgressRing({
 function Phone({ children }: { children: React.ReactNode }) {
   const night = useStore((s) => s.nightMode);
   const locale = useStore((s) => s.locale);
+  const buddyVolume = useStore((s) => s.buddyVolume);
   useEffect(() => {
     document.documentElement.setAttribute("data-theme", night ? "night" : "day");
   }, [night]);
   useEffect(() => {
     document.documentElement.lang = locale === "id" ? "id" : "en";
   }, [locale]);
+  useEffect(() => {
+    setBuddyVoiceGain(buddyVolume);
+  }, [buddyVolume]);
   return (
     <div
       data-theme={night ? "night" : "day"}
@@ -798,6 +803,7 @@ function ProfileScreen() {
           const have = owned.includes(a.id);
           const on = equipped.includes(a.id);
           const legend = a.rarity === "Legend";
+          const rare = a.rarity === "Rare";
           return (
             <div
               key={a.id}
@@ -819,7 +825,7 @@ function ProfileScreen() {
               <div className="relative flex items-start justify-between">
                 <span
                   className={`rounded-full px-2 py-0.5 text-[10px] font-semibold ${
-                    legend ? "legend-badge" : "bg-card/80"
+                    legend ? "legend-badge" : rare ? "rare-badge" : "bg-card/80"
                   }`}
                 >
                   {t(`shop.${a.rarity.toLowerCase()}`)}
@@ -1330,6 +1336,10 @@ function SettingsSheet({
   const toggleQuietHours = useStore((s) => s.toggleQuietHours);
   const toggleNightMode = useStore((s) => s.toggleNightMode);
   const reminderCount = useStore((s) => s.activityReminders.length);
+  const buddyVolume = useStore((s) => s.buddyVolume);
+  const setBuddyVolume = useStore((s) => s.setBuddyVolume);
+  const avatarId = useStore((s) => s.avatarId);
+  const voicePreviewAt = useRef(0);
 
   if (!open) return null;
   return (
@@ -1338,7 +1348,7 @@ function SettingsSheet({
         initial={{ y: 30, opacity: 0 }}
         animate={{ y: 0, opacity: 1 }}
         onClick={(e) => e.stopPropagation()}
-        className="rounded-[28px] bg-card p-5 shadow-card"
+        className="max-h-[calc(100dvh-5.5rem)] overflow-y-auto rounded-[28px] bg-card p-5 shadow-card"
       >
         <div className="mb-4 flex items-center justify-between">
           <div>
@@ -1383,6 +1393,31 @@ function SettingsSheet({
           >
             <span className={`block h-6 w-6 rounded-full bg-card shadow ${reminders ? "ml-5" : ""}`} />
           </button>
+        </div>
+        <div className="flex items-center gap-3 border-t border-sand py-3">
+          <Volume2 size={18} className="text-muted" />
+          <div className="flex-1">
+            <p className="text-sm font-semibold">{t("settings.voice")}</p>
+            <p className="text-xs text-muted">{t("settings.voiceSub")}</p>
+            <input
+              type="range"
+              min={0}
+              max={100}
+              value={Math.round(buddyVolume * 100)}
+              aria-label={t("settings.voice")}
+              onChange={(e) => {
+                const v = Number(e.target.value) / 100;
+                setBuddyVolume(v);
+                setBuddyVoiceGain(v);
+                const now = Date.now();
+                if (now - voicePreviewAt.current > 180) {
+                  voicePreviewAt.current = now;
+                  playBuddyChirp(avatarId);
+                }
+              }}
+              className="mt-2 w-full"
+            />
+          </div>
         </div>
         {[
           {

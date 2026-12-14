@@ -106,36 +106,232 @@ class AmbientEngine {
 
 export const ambient = new AmbientEngine();
 
-const CHIRPS: Record<string, { notes: number[]; type: OscillatorType; gap: number; vol: number }> = {
-  terra: { notes: [196, 247], type: "sine", gap: 0.11, vol: 0.18 },
-  mallow: { notes: [587, 740], type: "triangle", gap: 0.09, vol: 0.14 },
-  blueprint: { notes: [392, 494, 587], type: "triangle", gap: 0.07, vol: 0.12 },
-  sprout: { notes: [330, 415, 523], type: "sine", gap: 0.08, vol: 0.16 },
-  clover: { notes: [262, 330, 392], type: "triangle", gap: 0.1, vol: 0.14 },
-  sage: { notes: [174, 220, 261], type: "sine", gap: 0.14, vol: 0.16 }
+let chirpCtx: AudioContext | null = null;
+let noiseBuf: AudioBuffer | null = null;
+let voiceGain = 0.85;
+
+export function setBuddyVoiceGain(v: number) {
+  voiceGain = Math.min(1, Math.max(0, v));
+}
+
+export function getBuddyVoiceGain() {
+  return voiceGain;
+}
+
+function audioCtx() {
+  if (typeof window === "undefined") return null;
+  const Ctx = window.AudioContext || (window as unknown as { webkitAudioContext: typeof AudioContext }).webkitAudioContext;
+  if (!chirpCtx) chirpCtx = new Ctx();
+  return chirpCtx;
+}
+
+function getNoise(ctx: AudioContext) {
+  if (noiseBuf && noiseBuf.sampleRate === ctx.sampleRate) return noiseBuf;
+  const n = Math.floor(ctx.sampleRate * 0.45);
+  const buf = ctx.createBuffer(1, n, ctx.sampleRate);
+  const d = buf.getChannelData(0);
+  let last = 0;
+  for (let i = 0; i < n; i++) {
+    const white = Math.random() * 2 - 1;
+    last = last * 0.92 + white * 0.08;
+    d[i] = last * 3.2;
+  }
+  noiseBuf = buf;
+  return buf;
+}
+
+type ToneOpts = {
+  type: OscillatorType;
+  freq: number;
+  start: number;
+  dur: number;
+  peak: number;
+  attack?: number;
+  slide?: number;
+  filter?: { type: BiquadFilterType; freq: number; q?: number };
+  vibrato?: { rate: number; depth: number };
 };
 
-let chirpCtx: AudioContext | null = null;
+function tone(ctx: AudioContext, dest: AudioNode, opts: ToneOpts) {
+  const o = ctx.createOscillator();
+  const g = ctx.createGain();
+  o.type = opts.type;
+  o.frequency.setValueAtTime(Math.max(20, opts.freq), opts.start);
+  if (opts.slide) {
+    o.frequency.exponentialRampToValueAtTime(Math.max(20, opts.slide), opts.start + opts.dur * 0.85);
+  }
+  const attack = opts.attack ?? 0.012;
+  g.gain.setValueAtTime(0.0001, opts.start);
+  g.gain.exponentialRampToValueAtTime(Math.max(0.0002, opts.peak), opts.start + attack);
+  g.gain.exponentialRampToValueAtTime(0.0001, opts.start + opts.dur);
+  if (opts.vibrato) {
+    const lfo = ctx.createOscillator();
+    const lg = ctx.createGain();
+    lfo.frequency.value = opts.vibrato.rate;
+    lg.gain.value = opts.vibrato.depth;
+    lfo.connect(lg);
+    lg.connect(o.frequency);
+    lfo.start(opts.start);
+    lfo.stop(opts.start + opts.dur + 0.02);
+  }
+  if (opts.filter) {
+    const f = ctx.createBiquadFilter();
+    f.type = opts.filter.type;
+    f.frequency.value = opts.filter.freq;
+    f.Q.value = opts.filter.q ?? 1;
+    o.connect(f);
+    f.connect(g);
+  } else {
+    o.connect(g);
+  }
+  g.connect(dest);
+  o.start(opts.start);
+  o.stop(opts.start + opts.dur + 0.03);
+}
+
+function puff(ctx: AudioContext, dest: AudioNode, opts: {
+  start: number;
+  dur: number;
+  peak: number;
+  freq: number;
+  type?: BiquadFilterType;
+  q?: number;
+}) {
+  const src = ctx.createBufferSource();
+  src.buffer = getNoise(ctx);
+  const f = ctx.createBiquadFilter();
+  f.type = opts.type ?? "bandpass";
+  f.frequency.value = opts.freq;
+  f.Q.value = opts.q ?? 2.4;
+  const g = ctx.createGain();
+  g.gain.setValueAtTime(0.0001, opts.start);
+  g.gain.exponentialRampToValueAtTime(Math.max(0.0002, opts.peak), opts.start + 0.012);
+  g.gain.exponentialRampToValueAtTime(0.0001, opts.start + opts.dur);
+  src.connect(f);
+  f.connect(g);
+  g.connect(dest);
+  src.start(opts.start);
+  src.stop(opts.start + opts.dur + 0.02);
+}
+
+function voiceTerra(ctx: AudioContext, dest: AudioNode, t0: number, m: number) {
+  puff(ctx, dest, { start: t0, dur: 0.16, peak: 0.42 * m, freq: 180, type: "lowpass", q: 0.7 });
+  tone(ctx, dest, { type: "sine", freq: 98, slide: 72, start: t0, dur: 0.22, peak: 0.55 * m, attack: 0.008, filter: { type: "lowpass", freq: 420 } });
+  tone(ctx, dest, { type: "triangle", freq: 147, start: t0 + 0.14, dur: 0.18, peak: 0.32 * m, attack: 0.01, filter: { type: "lowpass", freq: 520 } });
+}
+
+function voiceMallow(ctx: AudioContext, dest: AudioNode, t0: number, m: number) {
+  puff(ctx, dest, { start: t0, dur: 0.22, peak: 0.18 * m, freq: 2400, type: "highpass", q: 0.6 });
+  tone(ctx, dest, {
+    type: "triangle",
+    freq: 698,
+    slide: 932,
+    start: t0,
+    dur: 0.42,
+    peak: 0.38 * m,
+    attack: 0.04,
+    filter: { type: "lowpass", freq: 2200, q: 0.6 }
+  });
+  tone(ctx, dest, {
+    type: "sine",
+    freq: 1046,
+    start: t0 + 0.16,
+    dur: 0.28,
+    peak: 0.16 * m,
+    attack: 0.05,
+    filter: { type: "lowpass", freq: 2800 }
+  });
+}
+
+function voiceBlueprint(ctx: AudioContext, dest: AudioNode, t0: number, m: number) {
+  const notes = [523, 659, 784, 1046];
+  notes.forEach((freq, i) => {
+    tone(ctx, dest, {
+      type: "square",
+      freq,
+      start: t0 + i * 0.055,
+      dur: 0.07,
+      peak: 0.16 * m,
+      attack: 0.004,
+      filter: { type: "lowpass", freq: 1600, q: 0.8 }
+    });
+  });
+}
+
+function voiceSprout(ctx: AudioContext, dest: AudioNode, t0: number, m: number) {
+  const notes = [
+    { f: 1174, d: 0 },
+    { f: 1396, d: 0.07 },
+    { f: 1760, d: 0.13 },
+    { f: 2093, d: 0.2 }
+  ];
+  notes.forEach((n) => {
+    tone(ctx, dest, {
+      type: "sine",
+      freq: n.f,
+      slide: n.f * 1.06,
+      start: t0 + n.d,
+      dur: 0.09,
+      peak: 0.34 * m,
+      attack: 0.006,
+      filter: { type: "highpass", freq: 700 }
+    });
+  });
+  puff(ctx, dest, { start: t0 + 0.02, dur: 0.08, peak: 0.1 * m, freq: 3200, type: "bandpass", q: 4 });
+}
+
+function voiceClover(ctx: AudioContext, dest: AudioNode, t0: number, m: number) {
+  puff(ctx, dest, { start: t0, dur: 0.2, peak: 0.22 * m, freq: 1400, type: "bandpass", q: 1.1 });
+  tone(ctx, dest, { type: "triangle", freq: 392, start: t0, dur: 0.16, peak: 0.28 * m, attack: 0.02 });
+  tone(ctx, dest, { type: "triangle", freq: 523, start: t0 + 0.11, dur: 0.16, peak: 0.26 * m, attack: 0.02 });
+  tone(ctx, dest, { type: "sine", freq: 659, start: t0 + 0.22, dur: 0.22, peak: 0.22 * m, attack: 0.03, filter: { type: "lowpass", freq: 1800 } });
+}
+
+function voiceSage(ctx: AudioContext, dest: AudioNode, t0: number, m: number) {
+  tone(ctx, dest, {
+    type: "sine",
+    freq: 196,
+    slide: 174,
+    start: t0,
+    dur: 0.38,
+    peak: 0.48 * m,
+    attack: 0.06,
+    vibrato: { rate: 4.6, depth: 7 },
+    filter: { type: "lowpass", freq: 640, q: 0.8 }
+  });
+  tone(ctx, dest, {
+    type: "sine",
+    freq: 146,
+    slide: 130,
+    start: t0 + 0.28,
+    dur: 0.42,
+    peak: 0.36 * m,
+    attack: 0.05,
+    vibrato: { rate: 3.8, depth: 5 },
+    filter: { type: "lowpass", freq: 520 }
+  });
+}
+
+const VOICES: Record<string, (ctx: AudioContext, dest: AudioNode, t0: number, m: number) => void> = {
+  terra: voiceTerra,
+  mallow: voiceMallow,
+  blueprint: voiceBlueprint,
+  sprout: voiceSprout,
+  clover: voiceClover,
+  sage: voiceSage
+};
 
 export function playBuddyChirp(id: string) {
   if (typeof window === "undefined") return;
-  const Ctx = window.AudioContext || (window as unknown as { webkitAudioContext: typeof AudioContext }).webkitAudioContext;
-  if (!chirpCtx) chirpCtx = new Ctx();
-  void chirpCtx.resume();
-  const voice = CHIRPS[id] ?? CHIRPS.mallow;
-  const t0 = chirpCtx.currentTime;
-  voice.notes.forEach((freq, i) => {
-    const o = chirpCtx!.createOscillator();
-    const g = chirpCtx!.createGain();
-    o.type = voice.type;
-    o.frequency.value = freq;
-    const start = t0 + i * voice.gap;
-    g.gain.setValueAtTime(0.0001, start);
-    g.gain.exponentialRampToValueAtTime(voice.vol, start + 0.02);
-    g.gain.exponentialRampToValueAtTime(0.0001, start + 0.16);
-    o.connect(g);
-    g.connect(chirpCtx!.destination);
-    o.start(start);
-    o.stop(start + 0.18);
-  });
+  const ctx = audioCtx();
+  if (!ctx) return;
+  const m = voiceGain;
+  if (m <= 0.01) return;
+  void ctx.resume();
+  const master = ctx.createGain();
+  master.gain.value = 0.9;
+  master.connect(ctx.destination);
+  const t0 = ctx.currentTime + 0.01;
+  const voice = VOICES[id] ?? VOICES.mallow;
+  voice(ctx, master, t0, m);
 }

@@ -121,78 +121,158 @@ input[type="range"]::-webkit-slider-thumb {
   animation: floaty 5s ease-in-out infinite;
 }
 
-@keyframes buddy-pop {
-  0% {
-    transform: scale(1) rotate(0deg);
-  }
-  22% {
-    transform: scale(0.82, 1.16) rotate(-8deg);
-  }
-  48% {
-    transform: scale(1.14, 0.88) rotate(7deg);
-  }
-  72% {
-    transform: scale(0.96, 1.06) rotate(-3deg);
-  }
-  100% {
-    transform: scale(1) rotate(0deg);
-  }
-}
-
+/* Tap motions — each buddy is a different cat-style hop/wave/lean, not a shared pop. */
 @keyframes buddy-pop-terra {
-  0% { transform: scale(1); }
-  28% { transform: scale(1.16, 0.82); }
-  58% { transform: scale(0.92, 1.1); }
-  100% { transform: scale(1); }
+  0% { transform: scale(1, 1) rotate(0deg); }
+  16% { transform: scale(1.22, 0.72) rotate(-2deg); }
+  34% { transform: scale(0.9, 1.14) translateY(-10px) rotate(3deg); }
+  52% { transform: scale(1.16, 0.82) translateY(2px) rotate(-1deg); }
+  70% { transform: scale(0.96, 1.06) translateY(-4px); }
+  100% { transform: scale(1, 1) rotate(0deg); }
 }
 
 @keyframes buddy-pop-mallow {
-  0% { transform: scale(1) rotate(0); }
-  30% { transform: scale(1.12) rotate(-10deg); }
-  60% { transform: scale(0.94) rotate(8deg); }
-  100% { transform: scale(1) rotate(0); }
+  0% { transform: scale(1) rotate(0deg); }
+  18% { transform: scale(1.2, 0.78) rotate(-6deg); }
+  36% { transform: scale(0.84, 1.22) rotate(8deg); }
+  54% { transform: scale(1.12, 0.9) rotate(-10deg); }
+  72% { transform: scale(0.94, 1.08) rotate(5deg); }
+  100% { transform: scale(1) rotate(0deg); }
 }
 
 @keyframes buddy-pop-blueprint {
-  0% { transform: scale(1) rotate(0); }
-  40% { transform: scale(0.9) rotate(12deg); }
-  70% { transform: scale(1.12) rotate(-6deg); }
-  100% { transform: scale(1) rotate(0); }
+  0% { transform: scale(1) rotate(0deg); }
+  18% { transform: scale(0.92) rotate(16deg); }
+  38% { transform: scale(1.1) rotate(-12deg); }
+  58% { transform: scale(0.96) rotate(7deg); }
+  78% { transform: scale(1.04) rotate(-3deg); }
+  100% { transform: scale(1) rotate(0deg); }
 }
 
 @keyframes buddy-pop-sprout {
-  0% { transform: translateY(0) scale(1); }
-  35% { transform: translateY(-14px) scale(1.08); }
-  70% { transform: translateY(4px) scale(0.96); }
-  100% { transform: translateY(0) scale(1); }
+  0% { transform: translateY(0) scale(1, 1) rotate(0deg); }
+  14% { transform: translateY(4px) scale(1.14, 0.82); }
+  32% { transform: translateY(-22px) scale(0.9, 1.14) rotate(-8deg); }
+  48% { transform: translateY(3px) scale(1.16, 0.84) rotate(4deg); }
+  64% { transform: translateY(-12px) scale(0.94, 1.08) rotate(-4deg); }
+  80% { transform: translateY(2px) scale(1.08, 0.92); }
+  100% { transform: translateY(0) scale(1) rotate(0deg); }
 }
 
 @keyframes buddy-pop-clover {
-  0% { transform: rotate(0) scale(1); }
-  25% { transform: rotate(-14deg) scale(1.08); }
-  55% { transform: rotate(12deg) scale(1.04); }
-  100% { transform: rotate(0) scale(1); }
+  0% { transform: rotate(0deg) scale(1) translate(0, 0); }
+  18% { transform: rotate(-18deg) scale(1.08) translate(-10px, -6px); }
+  38% { transform: rotate(8deg) scale(0.96) translate(6px, -16px); }
+  56% { transform: rotate(16deg) scale(1.06) translate(10px, -4px); }
+  76% { transform: rotate(-6deg) scale(1.02) translate(-4px, -8px); }
+  100% { transform: rotate(0deg) scale(1) translate(0, 0); }
 }
 
 @keyframes buddy-pop-sage {
-  0% { transform: scale(1, 1); }
-  30% { transform: scale(0.88, 1.14); }
-  60% { transform: scale(1.08, 0.92); }
-  100% { transform: scale(1, 1); }
+  0% { transform: scale(1) rotate(0deg) translateY(0); }
+  22% { transform: scale(1.06, 0.92) rotate(8deg) translateY(6px); }
+  48% { transform: scale(0.96, 1.08) rotate(-6deg) translateY(-8px); }
+  72% { transform: scale(1.03, 0.98) rotate(3deg) translateY(2px); }
+  100% { transform: scale(1) rotate(0deg) translateY(0); }
 }
 
 .buddy-pop {
-  animation: buddy-pop 0.48s cubic-bezier(0.22, 1.4, 0.36, 1) both;
-  transform-origin: 50% 80%;
+  transform-origin: 50% 82%;
 }
 
+.buddy-pop-terra {
+  animation: buddy-pop-terra 0.76s cubic-bezier(0.22, 1.2, 0.36, 1) both;
+  transform-origin: 50% 94%;
+}
+.buddy-pop-mallow {
+  animation: buddy-pop-mallow 0.92s cubic-bezier(0.18, 0.9, 0.28, 1.2) both;
+  transform-origin: 50% 70%;
+}
+.buddy-pop-blueprint {
+  animation: buddy-pop-blueprint 0.52s cubic-bezier(0.2, 0.1, 0.2, 1) both;
+  transform-origin: 50% 60%;
+}
+.buddy-pop-sprout {
+  animation: buddy-pop-sprout 0.74s cubic-bezier(0.22, 1.45, 0.36, 1) both;
+  transform-origin: 50% 88%;
+}
+.buddy-pop-clover {
+  animation: buddy-pop-clover 0.84s cubic-bezier(0.25, 1.15, 0.35, 1) both;
+  transform-origin: 50% 78%;
+}
+.buddy-pop-sage {
+  animation: buddy-pop-sage 0.98s cubic-bezier(0.32, 0.7, 0.28, 1) both;
+  transform-origin: 50% 90%;
+}
 
-.buddy-pop-terra { animation-name: buddy-pop-terra; }
-.buddy-pop-mallow { animation-name: buddy-pop-mallow; }
-.buddy-pop-blueprint { animation-name: buddy-pop-blueprint; }
-.buddy-pop-sprout { animation-name: buddy-pop-sprout; }
-.buddy-pop-clover { animation-name: buddy-pop-clover; }
-.buddy-pop-sage { animation-name: buddy-pop-sage; }
+@keyframes burst-fly {
+  0% {
+    opacity: 1;
+    transform: translate(-50%, -50%) scale(0.35) rotate(0deg);
+  }
+  100% {
+    opacity: 0;
+    transform: translate(var(--dx), var(--dy)) scale(1) rotate(var(--spin));
+  }
+}
+
+.buddy-burst {
+  pointer-events: none;
+  position: absolute;
+  inset: -6%;
+  z-index: 5;
+}
+.buddy-burst i {
+  position: absolute;
+  left: 50%;
+  top: 36%;
+  display: block;
+  animation: burst-fly 0.72s ease-out both;
+}
+.buddy-burst i:nth-child(1) { --dx: -30px; --dy: -38px; --spin: -24deg; }
+.buddy-burst i:nth-child(2) { --dx: 28px; --dy: -42px; --spin: 20deg; animation-delay: 0.04s; }
+.buddy-burst i:nth-child(3) { --dx: -18px; --dy: -18px; --spin: 12deg; animation-delay: 0.08s; left: 38%; }
+.buddy-burst i:nth-child(4) { --dx: 22px; --dy: -14px; --spin: -16deg; animation-delay: 0.1s; left: 62%; }
+
+.buddy-burst-terra i {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: #c56a3e;
+  box-shadow: 0 0 0 1px rgba(240, 176, 137, 0.5);
+}
+.buddy-burst-mallow i {
+  width: 10px;
+  height: 10px;
+  background: #f4b4c8;
+  clip-path: polygon(50% 92%, 8% 48%, 8% 26%, 24% 8%, 40% 8%, 50% 24%, 60% 8%, 76% 8%, 92% 26%, 92% 48%);
+}
+.buddy-burst-blueprint i {
+  width: 7px;
+  height: 7px;
+  background: #7b93f0;
+  border-radius: 1px;
+}
+.buddy-burst-sprout i {
+  width: 9px;
+  height: 12px;
+  background: #f08a3a;
+  border-radius: 60% 60% 40% 40%;
+  transform-origin: 50% 100%;
+}
+.buddy-burst-clover i {
+  width: 9px;
+  height: 9px;
+  background: #9bbf96;
+  clip-path: polygon(50% 0%, 62% 38%, 100% 50%, 62% 62%, 50% 100%, 38% 62%, 0% 50%, 38% 38%);
+}
+.buddy-burst-sage i {
+  width: 10px;
+  height: 10px;
+  border: 2px solid #5ea04a;
+  border-radius: 50%;
+  background: transparent;
+}
 
 .speech-bubble {
   position: relative;
@@ -347,9 +427,13 @@ input[type="range"]::-webkit-slider-thumb {
 }
 
 .legend-badge {
-  background: linear-gradient(135deg, #f8e7a8 0%, #e0b95a 38%, #8b5cff 72%, #f3d98a 100%);
+  background: linear-gradient(135deg, #f8e7a8 0%, #e0b95a 32%, #8b5cff 68%, #f3d98a 100%);
   color: #1c1208;
-  box-shadow: 0 4px 12px rgba(140, 90, 20, 0.28);
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  box-shadow:
+    0 0 0 1px rgba(255, 236, 180, 0.85),
+    0 6px 16px rgba(90, 40, 160, 0.28);
 }
 
 .legend-spark {
@@ -417,60 +501,92 @@ input[type="range"]::-webkit-slider-thumb {
 }
 
 .rare-badge {
-  background: linear-gradient(135deg, #e8e4ff 0%, #b8c4ff 40%, #8b7cff 75%, #f3e9ff 100%);
-  color: #1a1440;
-  box-shadow: 0 4px 12px rgba(80, 60, 160, 0.28);
+  background: linear-gradient(180deg, #fff4c8 0%, #ffd56a 48%, #e8b03a 100%);
+  color: #4a3208;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  box-shadow:
+    0 0 0 1px rgba(255, 248, 220, 0.9),
+    0 5px 14px rgba(180, 120, 20, 0.28);
 }
 
 .nick-wrap {
   display: inline-flex;
   align-items: center;
-  gap: 8px;
+  gap: 7px;
   position: relative;
 }
 
 .nick-wrap.legend,
 .nick-wrap.rare {
-  padding: 4px 10px 4px 12px;
+  padding: 5px 8px 5px 10px;
   border-radius: 999px;
   overflow: hidden;
 }
 
 .nick-wrap.legend {
-  background: linear-gradient(135deg, #2a1a08 0%, #4a320c 40%, #3a2060 100%);
-  color: #ffe9a8;
+  background:
+    linear-gradient(180deg, rgba(255, 236, 180, 0.22), transparent 42%),
+    linear-gradient(135deg, #2a1458 0%, #4c2494 46%, #7a4ad2 78%, #3a1868 100%);
+  color: #ffe9b0;
   box-shadow:
-    0 0 0 1px rgba(248, 231, 168, 0.85),
-    0 8px 20px rgba(140, 90, 20, 0.35),
-    0 0 24px rgba(232, 200, 122, 0.45);
+    0 0 0 1px #f3d98a,
+    0 0 0 3px rgba(90, 42, 168, 0.85),
+    0 10px 24px rgba(70, 24, 140, 0.4),
+    0 0 28px rgba(232, 200, 122, 0.35);
 }
 
 .nick-wrap.rare {
-  background: linear-gradient(135deg, #1a1640 0%, #2a2460 50%, #3a3080 100%);
-  color: #e8e4ff;
+  background:
+    linear-gradient(180deg, rgba(255, 255, 255, 0.55), transparent 46%),
+    linear-gradient(180deg, #fff6d4 0%, #ffd56f 52%, #e8b03a 100%);
+  color: #4a3208;
   box-shadow:
-    0 0 0 1px rgba(186, 170, 255, 0.8),
-    0 8px 18px rgba(70, 50, 160, 0.3),
-    0 0 20px rgba(160, 180, 255, 0.4);
+    0 0 0 1px #fff8e4,
+    0 0 0 3px #e0b95a,
+    0 8px 18px rgba(180, 120, 20, 0.28),
+    inset 0 1px 0 rgba(255, 255, 255, 0.75);
+}
+
+.nick-gem {
+  position: relative;
+  z-index: 1;
+  flex-shrink: 0;
+  width: 9px;
+  height: 9px;
+  display: block;
+}
+.nick-gem.rare {
+  background: linear-gradient(135deg, #fff8d8, #e0b95a 60%, #c48a18);
+  clip-path: polygon(50% 0%, 61% 35%, 98% 35%, 68% 57%, 79% 91%, 50% 70%, 21% 91%, 32% 57%, 2% 35%, 39% 35%);
+  filter: drop-shadow(0 0 3px rgba(255, 220, 120, 0.9));
+}
+.nick-gem.legend {
+  background: linear-gradient(135deg, #ffe9a8, #c9a24a 40%, #b07cff);
+  clip-path: polygon(50% 0%, 62% 38%, 100% 50%, 62% 62%, 50% 100%, 38% 62%, 0% 50%, 38% 38%);
+  filter: drop-shadow(0 0 4px rgba(255, 220, 150, 0.95));
 }
 
 .nick-pill {
-  font-size: 9px;
-  font-weight: 700;
-  letter-spacing: 0.08em;
+  font-size: 8px;
+  font-weight: 800;
+  letter-spacing: 0.14em;
   text-transform: uppercase;
   border-radius: 999px;
-  padding: 2px 7px;
+  padding: 3px 8px 2px;
+  line-height: 1.2;
 }
 
 .nick-wrap.legend .nick-pill {
-  background: linear-gradient(135deg, #f8e7a8, #e0b95a 40%, #8b5cff 72%, #f3d98a);
+  background: linear-gradient(135deg, #f8e7a8, #e0b95a 38%, #8b5cff 72%, #f3d98a);
   color: #1c1208;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.55);
 }
 
 .nick-wrap.rare .nick-pill {
-  background: linear-gradient(135deg, #e8e4ff, #b8c4ff 50%, #8b7cff);
-  color: #1a1440;
+  background: linear-gradient(180deg, #5a3a0c, #3a2508);
+  color: #ffe9a8;
+  box-shadow: inset 0 1px 0 rgba(255, 220, 140, 0.25);
 }
 
 .fx-stage {

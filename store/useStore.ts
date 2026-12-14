@@ -48,6 +48,7 @@ type State = {
   quietHours: boolean;
   nightMode: boolean;
   locale: Locale;
+  buddyVolume: number;
   activityReminders: ActivityReminder[];
   tab: Tab;
   timer: TimerConfig;
@@ -66,6 +67,7 @@ type State = {
   toggleNightMode: () => void;
   setNightMode: (night: boolean) => void;
   setLocale: (locale: Locale) => void;
+  setBuddyVolume: (volume: number) => void;
   addReminder: (item: Omit<ActivityReminder, "id" | "enabled">) => void;
   toggleReminderItem: (id: string) => void;
   removeReminder: (id: string) => void;
@@ -89,6 +91,7 @@ const defaults = {
   quietHours: true,
   nightMode: false,
   locale: "en" as Locale,
+  buddyVolume: 0.85,
   activityReminders: [] as ActivityReminder[],
   tab: "home" as Tab,
   timer: {
@@ -170,6 +173,8 @@ export const useStore = create<State>()(
       toggleNightMode: () => set({ nightMode: !get().nightMode }),
       setNightMode: (nightMode) => set({ nightMode }),
       setLocale: (locale) => set({ locale }),
+      setBuddyVolume: (volume) =>
+        set({ buddyVolume: Math.min(1, Math.max(0, Number.isFinite(volume) ? volume : 0.85)) }),
       addReminder: (item) =>
         set({
           activityReminders: [
@@ -195,6 +200,8 @@ export const useStore = create<State>()(
           ...current,
           ...p,
           locale: p.locale === "id" || p.locale === "en" ? p.locale : "en",
+          buddyVolume:
+            typeof p.buddyVolume === "number" ? Math.min(1, Math.max(0, p.buddyVolume)) : 0.85,
           activityReminders: Array.isArray(p.activityReminders) ? p.activityReminders : [],
           focusPoints: typeof p.focusPoints === "number" ? p.focusPoints : START_POINTS
         };
@@ -214,6 +221,7 @@ export const useStore = create<State>()(
         quietHours: s.quietHours,
         nightMode: s.nightMode,
         locale: s.locale,
+        buddyVolume: s.buddyVolume,
         activityReminders: s.activityReminders
       }),
       onRehydrateStorage: () => () => {
