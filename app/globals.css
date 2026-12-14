@@ -481,18 +481,151 @@ input[type="range"]::-webkit-slider-thumb {
   overflow: hidden;
 }
 
+.fx-waves {
+  position: absolute;
+  inset: -20% 0;
+  background: url("/fx/waves.jpg") center / cover;
+  opacity: 0.5;
+  animation: fx-waves-pan 22s linear infinite;
+}
+[data-theme="night"] .fx-waves {
+  opacity: 0.38;
+}
+@keyframes fx-waves-pan {
+  0% {
+    transform: translateY(0);
+  }
+  100% {
+    transform: translateY(-12%);
+  }
+}
+
+.fx-rain-frame {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  opacity: 0.95;
+}
+
+.fx-camp-img {
+  position: absolute;
+  left: 50%;
+  top: 22%;
+  width: 176px;
+  transform: translateX(-50%);
+  filter: drop-shadow(0 10px 18px rgba(255, 110, 20, 0.45));
+  animation: fx-camp-flicker 0.32s ease-in-out infinite alternate;
+}
+@keyframes fx-camp-flicker {
+  from {
+    filter: drop-shadow(0 10px 14px rgba(255, 110, 20, 0.35)) brightness(0.96);
+  }
+  to {
+    filter: drop-shadow(0 12px 22px rgba(255, 150, 30, 0.6)) brightness(1.08);
+  }
+}
+
+.fx-tree-img {
+  position: absolute;
+  top: 6%;
+  width: 168px;
+  transform-origin: 40% 100%;
+  filter: drop-shadow(0 8px 12px rgba(40, 80, 30, 0.22));
+  animation: fx-tree-grow 1.4s cubic-bezier(0.22, 1.15, 0.36, 1) both;
+}
+.fx-tree-img.left {
+  left: -16px;
+}
+.fx-tree-img.right {
+  right: -16px;
+  transform: scaleX(-1);
+  animation-delay: 0.2s;
+}
+@keyframes fx-tree-grow {
+  from {
+    transform: scaleY(0.2);
+    opacity: 0;
+  }
+  to {
+    transform: scaleY(1);
+    opacity: 1;
+  }
+}
+.fx-tree-img.right {
+  animation-name: fx-tree-grow-flip;
+}
+@keyframes fx-tree-grow-flip {
+  from {
+    transform: scaleX(-1) scaleY(0.2);
+    opacity: 0;
+  }
+  to {
+    transform: scaleX(-1) scaleY(1);
+    opacity: 1;
+  }
+}
+
+.fx-cafe-img {
+  position: absolute;
+  left: 2px;
+  top: 24%;
+  width: 158px;
+  filter: drop-shadow(0 10px 16px rgba(80, 40, 10, 0.22));
+}
+
+.fx-player-img {
+  position: absolute;
+  right: -8px;
+  top: 22%;
+  width: 178px;
+  filter: drop-shadow(0 10px 16px rgba(40, 20, 60, 0.22));
+}
+
+.fx-fall-leaf {
+  position: absolute;
+  top: 12%;
+  width: 12px;
+  height: 9px;
+  border-radius: 0 10px 0 10px;
+  animation: fx-fall-leaf linear infinite;
+}
+.fx-fall-leaf.green {
+  background: #5aa34a;
+}
+.fx-fall-leaf.autumn {
+  background: #e08a2a;
+}
+@keyframes fx-fall-leaf {
+  0% {
+    transform: translateY(0) rotate(0);
+    opacity: 0;
+  }
+  12% {
+    opacity: 1;
+  }
+  100% {
+    transform: translateY(280px) rotate(220deg);
+    opacity: 0.25;
+  }
+}
+
 .fx-drop {
   position: absolute;
   top: -24px;
-  width: 1.5px;
-  height: 12px;
+  width: 2px;
+  height: 14px;
   border-radius: 999px;
-  background: linear-gradient(to bottom, transparent, rgba(210, 225, 255, 0.8));
+  background: linear-gradient(to bottom, transparent, rgba(70, 110, 170, 0.75));
   animation: fx-fall linear infinite;
 }
+[data-theme="night"] .fx-drop {
+  background: linear-gradient(to bottom, transparent, rgba(210, 225, 255, 0.8));
+}
 .fx-drop-heavy {
-  width: 2px;
-  height: 16px;
+  width: 2.5px;
+  height: 18px;
 }
 @keyframes fx-fall {
   to {
@@ -546,11 +679,14 @@ input[type="range"]::-webkit-slider-thumb {
 .fx-gust {
   position: absolute;
   left: -18%;
-  width: 56px;
-  height: 2px;
+  width: 64px;
+  height: 3px;
   border-radius: 999px;
-  background: linear-gradient(to right, transparent, rgba(220, 230, 255, 0.5), transparent);
-  animation: fx-gust linear infinite;
+  background: linear-gradient(to right, transparent, rgba(90, 120, 160, 0.55), transparent);
+  animation: fx-gust 3.4s linear infinite;
+}
+[data-theme="night"] .fx-gust {
+  background: linear-gradient(to right, transparent, rgba(220, 230, 255, 0.55), transparent);
 }
 @keyframes fx-gust {
   0% {
@@ -832,8 +968,10 @@ input[type="range"]::-webkit-slider-thumb {
   .fx-spark,
   .fx-camp-glow,
   .fx-cup-steam,
-  .fx-vinyl,
-  .fx-note {
+  .fx-waves,
+  .fx-camp-img,
+  .fx-tree-img,
+  .fx-fall-leaf {
     animation: none;
   }
 }
