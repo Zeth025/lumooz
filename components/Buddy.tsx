@@ -97,7 +97,7 @@ export default function Buddy({
       />
       {(legendary || rare) && (
         <img
-          src="/aura/ssj-purple.png?v=1"
+          src={legendary ? "/aura/ssj-purple.png?v=1" : "/aura/ssj-gold.png?v=1"}
           alt=""
           draggable={false}
           aria-hidden

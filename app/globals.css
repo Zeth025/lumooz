@@ -396,7 +396,10 @@ input[type="range"]::-webkit-slider-thumb {
   transform: translateX(-50%);
   transform-origin: 50% 85%;
   animation: ssj-flicker 0.82s ease-in-out infinite;
-  filter: drop-shadow(0 0 12px rgba(150, 80, 255, 0.55));
+}
+
+.ssj-aura.rare {
+  filter: drop-shadow(0 0 12px rgba(255, 210, 70, 0.65));
 }
 
 .ssj-aura.legend {
