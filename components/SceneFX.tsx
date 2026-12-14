@@ -42,8 +42,14 @@ export default function SceneFX({ running, muted, vols }: Props) {
 
   return (
     <div className="fx-stage" aria-hidden>
-      {waves && <div className="fx-waves" />}
-      {(rain || storm) && <img className="fx-rain-frame" src="/fx/rain.png" alt="" />}
+      {waves && <div className="fx-bg waves" />}
+      {fire && <div className="fx-bg fire" />}
+      {forest && <div className="fx-bg forest" />}
+      {cafe && <div className="fx-bg cafe" />}
+      {lofi && <div className="fx-bg lofi" />}
+      {wind && <div className="fx-bg wind" />}
+      {(rain || storm) && <div className={`fx-bg rain ${storm ? "storm" : ""}`} />}
+
       {rain && <Drops n={14} />}
       {storm && (
         <>
@@ -51,53 +57,22 @@ export default function SceneFX({ running, muted, vols }: Props) {
           <div className="fx-flash" />
         </>
       )}
-      {wind &&
+      {forest &&
         [0, 1, 2, 3].map((i) => (
           <i
-            key={i}
-            className="fx-gust"
-            style={{ top: `${18 + i * 16}%`, animationDelay: `${i * 0.8}s` }}
+            key={`g${i}`}
+            className="fx-fall-leaf green"
+            style={{ left: `${18 + i * 22}%`, animationDelay: `${1.2 + i * 0.8}s` }}
           />
         ))}
-
-      {forest && (
-        <>
-          <img className="fx-tree-img left" src="/fx/tree.png" alt="" />
-          <img className="fx-tree-img right" src="/fx/tree.png" alt="" />
-          {[0, 1, 2, 3, 4].map((i) => (
-            <i
-              key={i}
-              className="fx-fall-leaf green"
-              style={{
-                left: `${8 + (i % 2) * 78}%`,
-                animationDelay: `${1.4 + i * 0.7}s`,
-                animationDuration: `${4.2 + i * 0.3}s`
-              }}
-            />
-          ))}
-        </>
-      )}
-
-      {fire && <img className="fx-camp-img" src="/fx/campfire.png" alt="" />}
-
-      {cafe && (
-        <>
-          <img className="fx-cafe-img" src="/fx/cafe.png" alt="" />
-          {[0, 1, 2, 3, 4].map((i) => (
-            <i
-              key={i}
-              className="fx-fall-leaf autumn"
-              style={{
-                left: `${12 + i * 16}%`,
-                animationDelay: `${i * 0.8}s`,
-                animationDuration: `${5 + (i % 3) * 0.5}s`
-              }}
-            />
-          ))}
-        </>
-      )}
-
-      {lofi && <img className="fx-player-img" src="/fx/player.png" alt="" />}
+      {cafe &&
+        [0, 1, 2, 3].map((i) => (
+          <i
+            key={`a${i}`}
+            className="fx-fall-leaf autumn"
+            style={{ left: `${14 + i * 20}%`, animationDelay: `${i * 0.9}s` }}
+          />
+        ))}
     </div>
   );
 }

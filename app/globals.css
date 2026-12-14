@@ -481,15 +481,42 @@ input[type="range"]::-webkit-slider-thumb {
   overflow: hidden;
 }
 
-.fx-waves {
+.fx-bg {
   position: absolute;
-  inset: -20% 0;
-  background: url("/fx/waves.jpg") center / cover;
-  opacity: 0.5;
+  inset: 0;
+  background-size: cover;
+  background-position: center;
+  opacity: 0.58;
+}
+[data-theme="night"] .fx-bg {
+  opacity: 0.46;
+}
+.fx-bg.waves {
+  inset: -18% 0;
+  background-image: url("/fx/waves.jpg");
   animation: fx-waves-pan 22s linear infinite;
 }
-[data-theme="night"] .fx-waves {
-  opacity: 0.38;
+.fx-bg.fire {
+  background-image: url("/fx/fire-bg.jpg");
+  animation: fx-fire-pulse 1.6s ease-in-out infinite alternate;
+}
+.fx-bg.forest {
+  background-image: url("/fx/forest-bg.jpg");
+}
+.fx-bg.cafe {
+  background-image: url("/fx/cafe-bg.jpg");
+}
+.fx-bg.lofi {
+  background-image: url("/fx/lofi-bg.jpg");
+}
+.fx-bg.wind {
+  background-image: url("/fx/wind-bg.jpg");
+}
+.fx-bg.rain {
+  background-image: url("/fx/rain-bg.jpg");
+}
+.fx-bg.storm {
+  filter: brightness(0.82) contrast(1.1);
 }
 @keyframes fx-waves-pan {
   0% {
@@ -497,6 +524,14 @@ input[type="range"]::-webkit-slider-thumb {
   }
   100% {
     transform: translateY(-12%);
+  }
+}
+@keyframes fx-fire-pulse {
+  from {
+    filter: brightness(0.95);
+  }
+  to {
+    filter: brightness(1.12);
   }
 }
 
@@ -968,7 +1003,7 @@ input[type="range"]::-webkit-slider-thumb {
   .fx-spark,
   .fx-camp-glow,
   .fx-cup-steam,
-  .fx-waves,
+  .fx-bg,
   .fx-camp-img,
   .fx-tree-img,
   .fx-fall-leaf {
