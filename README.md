@@ -4,26 +4,31 @@
 
 **[Open the app →](https://lumooz.vercel.app)** · **[Download Android APK →](https://github.com/Zeth025/lumooz/releases/latest)**
 
-### Android
+A soft focus timer with ambient sound and a clay Focus Buddy — wellness-first, never guilt-first.
 
-1. Grab `LumooZ-1.0.0.apk` from [Releases](https://github.com/Zeth025/lumooz/releases/latest).
-2. Open the file on your phone and allow install from that source if Android asks.
-3. Or in Chrome: open the web app → menu → **Install app**.
+All data stays on the device (Zustand + localStorage). No account. No tracking.
 
-A soft focus timer with ambient sound and a Focus Buddy — wellness-first, never guilt-first.
+## Play
 
-LumooZ is a local-first web app inspired by calming wellness UI (Daylight / Softday) and clay buddy characters (Sams). All data lives in the browser via Zustand + localStorage. No account required.
+**Web:** [lumooz.vercel.app](https://lumooz.vercel.app)
+
+**Android:** grab `LumooZ-1.0.0.apk` from [Releases](https://github.com/Zeth025/lumooz/releases/latest). It is a standalone WebView app (not Chrome, not a TWA). Sideload it:
+
+1. Download the APK on your phone.
+2. Open the file.
+3. Allow install from that source if Android asks.
+
+Or in Chrome: open the web app → menu → **Install app**.
 
 ## Features
 
-- Onboarding: name + 6 Focus Buddies (Terra, Mallow, Blueprint, Sprout, Clover, Sage)
-- Home dashboard with daily balance ring, stats, and today’s gentle plan
-- Focus timer with breathing animation, pause/end, and ambient mixer
-- Per-scene illustrated backgrounds while a track plays (rain, storm, cafe, forest, waves, lofi, fire, wind)
-- Weekly insights and “what helped”
-- Profile, streak, focus points, and a kind accessory shop
-- English + Indonesian
-- Everything persists locally on the device
+- Six Focus Buddies: Terra, Mallow, Blueprint, Sprout, Clover, Sage — each with their own voice and tap motion
+- Focus timer with breathing, pause/end, and an 8-track ambient mixer
+- Illustrated full-screen scenes while a track plays (rain, storm, cafe, forest, waves, lofi, fire, wind)
+- Accessory shop, streaks, focus points, Rare / Legend looks
+- Buddy-voice volume in Settings
+- English + Indonesian (nothing is auto-translated)
+- Local-first and usable offline
 
 ## Stack
 

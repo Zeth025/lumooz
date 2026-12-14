@@ -16,3 +16,6 @@ android/.gradle/
 android/local.properties
 android/keystore.properties
 android/captures/
+fit/v4/
+fit/wear-crop/
+fit/wear-from-shop/
