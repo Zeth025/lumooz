@@ -89,14 +89,21 @@ export default function Buddy({
         }
       }}
       className={`${pop ? `buddy-pop buddy-pop-${key}` : breathing ? "breathe" : "floaty"} ${interactive ? "cursor-pointer" : ""} ${className}`}
-      style={{ width: size, height: size, position: "relative", overflow: "hidden" }}
+      style={{ width: size, height: size, position: "relative", overflow: "visible" }}
     >
       <div
         className="pointer-events-none absolute left-[18%] right-[18%] bottom-[4%] h-[10%] rounded-[100%] opacity-25"
         style={{ background: buddy.accent, filter: "blur(6px)" }}
       />
-      {legendary && <div className="legend-aura z-[0]" aria-hidden />}
-      {rare && <div className="rare-aura z-[0]" aria-hidden />}
+      {(legendary || rare) && (
+        <img
+          src="/aura/ssj-purple.png?v=1"
+          alt=""
+          draggable={false}
+          aria-hidden
+          className={`ssj-aura ${legendary ? "legend" : "rare"}`}
+        />
+      )}
       <img
         src={`/fitted/${key}/_base.png?v=${ASSET}`}
         alt={buddy.name}

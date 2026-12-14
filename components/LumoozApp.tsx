@@ -455,7 +455,7 @@ function HomeScreen({ onOpenSettings }: { onOpenSettings: () => void }) {
       </div>
 
       <div className="px-5">
-        <div className={`on-pastel relative overflow-hidden rounded-[28px] bg-gradient-to-br ${featured.accent} p-5`}>
+        <div className={`on-pastel relative overflow-visible rounded-[28px] bg-gradient-to-br ${featured.accent} p-5`}>
           <p className="on-pastel-sub text-[11px] font-semibold uppercase tracking-[0.16em]">{t("home.breath")}</p>
           <h3 className="mt-1 text-xl font-semibold leading-snug">{t(`sk.${featured.id}.c`)}</h3>
           <p className="on-pastel-sub mt-1 text-sm">{t("home.guided")}</p>
@@ -531,7 +531,7 @@ function ExploreScreen() {
             onClick={() =>
               prepareTimer({ minutes: k.minutes, kind: k.id, title: t(`sk.${k.id}.t`), cue: t(`sk.${k.id}.u`) })
             }
-            className={`on-pastel w-full overflow-hidden rounded-[28px] bg-gradient-to-br ${k.accent} p-5 text-left`}
+            className={`on-pastel w-full overflow-visible rounded-[28px] bg-gradient-to-br ${k.accent} p-5 text-left`}
           >
             <div className="flex items-start justify-between">
               <div>
