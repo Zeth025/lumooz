@@ -224,3 +224,131 @@ input[type="range"]::-webkit-slider-thumb {
 .phone-scroll::-webkit-scrollbar {
   display: none;
 }
+
+@keyframes legend-shine {
+  0% {
+    transform: translateX(-130%) rotate(18deg);
+  }
+  100% {
+    transform: translateX(220%) rotate(18deg);
+  }
+}
+
+@keyframes legend-spark {
+  0%,
+  100% {
+    opacity: 0.2;
+    transform: scale(0.65) rotate(0deg);
+  }
+  50% {
+    opacity: 1;
+    transform: scale(1) rotate(18deg);
+  }
+}
+
+@keyframes legend-glow {
+  0%,
+  100% {
+    opacity: 0.45;
+  }
+  50% {
+    opacity: 0.9;
+  }
+}
+
+.legend-card {
+  position: relative;
+  box-shadow:
+    0 14px 32px rgba(70, 30, 120, 0.28),
+    0 0 0 1px rgba(232, 200, 122, 0.7),
+    inset 0 0 48px rgba(232, 200, 122, 0.14);
+}
+
+.legend-card::before {
+  content: "";
+  pointer-events: none;
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  padding: 1.5px;
+  background: linear-gradient(
+    120deg,
+    #f8e7a8,
+    #c9a24a 22%,
+    #7c5cff 50%,
+    #f3d98a 78%,
+    #c9a24a
+  );
+  background-size: 220% 220%;
+  animation: legend-glow 5s ease-in-out infinite;
+  -webkit-mask:
+    linear-gradient(#000 0 0) content-box,
+    linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask:
+    linear-gradient(#000 0 0) content-box,
+    linear-gradient(#000 0 0);
+  mask-composite: exclude;
+}
+
+.legend-foil {
+  pointer-events: none;
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  border-radius: inherit;
+}
+
+.legend-foil span {
+  position: absolute;
+  top: -40%;
+  left: 0;
+  height: 180%;
+  width: 42%;
+  background: linear-gradient(
+    105deg,
+    transparent 30%,
+    rgba(255, 236, 180, 0.0) 42%,
+    rgba(255, 244, 210, 0.55) 50%,
+    rgba(196, 170, 255, 0.22) 58%,
+    transparent 70%
+  );
+  animation: legend-shine 4.2s ease-in-out infinite;
+}
+
+.legend-badge {
+  background: linear-gradient(135deg, #f8e7a8 0%, #e0b95a 38%, #8b5cff 72%, #f3d98a 100%);
+  color: #1c1208;
+  box-shadow: 0 4px 12px rgba(140, 90, 20, 0.28);
+}
+
+.legend-spark {
+  pointer-events: none;
+  position: absolute;
+  width: 7px;
+  height: 7px;
+  background: #ffe9a8;
+  clip-path: polygon(50% 0%, 62% 38%, 100% 50%, 62% 62%, 50% 100%, 38% 62%, 0% 50%, 38% 38%);
+  filter: drop-shadow(0 0 4px rgba(255, 220, 140, 0.9));
+  animation: legend-spark 2.4s ease-in-out infinite;
+}
+
+.legend-aura {
+  pointer-events: none;
+  position: absolute;
+  inset: 6%;
+  border-radius: 40%;
+  box-shadow:
+    0 0 22px 4px rgba(232, 200, 122, 0.28),
+    0 0 40px 10px rgba(124, 92, 255, 0.16);
+  animation: legend-glow 3.6s ease-in-out infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .legend-foil span,
+  .legend-spark,
+  .legend-card::before,
+  .legend-aura {
+    animation: none;
+  }
+}

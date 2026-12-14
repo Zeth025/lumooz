@@ -58,6 +58,7 @@ export default function Buddy({
   const worn = wornList(accessories);
   const pieces = LAYER_ORDER.filter((a) => worn.includes(a));
   const rosy = worn.includes("blush");
+  const legendary = worn.includes("cape") || worn.includes("scarf");
 
   const onTap = (e: MouseEvent | KeyboardEvent) => {
     if (!interactive) return;
@@ -88,6 +89,7 @@ export default function Buddy({
         className="pointer-events-none absolute left-[18%] right-[18%] bottom-[4%] h-[10%] rounded-[100%] opacity-25"
         style={{ background: buddy.accent, filter: "blur(6px)" }}
       />
+      {legendary && <div className="legend-aura z-[0]" aria-hidden />}
       <img
         src={`/fitted/${key}/_base.png?v=${ASSET}`}
         alt={buddy.name}

@@ -785,17 +785,44 @@ function ProfileScreen() {
         {shopItems.map((a) => {
           const have = owned.includes(a.id);
           const on = equipped.includes(a.id);
+          const legend = a.rarity === "Legend";
           return (
-            <div key={a.id} className={`overflow-hidden rounded-[28px] bg-gradient-to-br ${a.wash} p-3.5 shadow-card ring-2 ${on ? "ring-ink" : "ring-transparent"}`}>
-              <div className="flex items-start justify-between">
-                <span className="rounded-full bg-card/80 px-2 py-0.5 text-[10px] font-semibold">{a.rarity}</span>
+            <div
+              key={a.id}
+              className={`overflow-hidden rounded-[28px] bg-gradient-to-br ${a.wash} p-3.5 shadow-card ring-2 ${
+                legend ? "legend-card ring-[#E8C87A]/80" : on ? "ring-ink" : "ring-transparent"
+              }`}
+            >
+              {legend && (
+                <>
+                  <div className="legend-foil" aria-hidden>
+                    <span />
+                  </div>
+                  <i className="legend-spark" style={{ top: "14%", left: "10%", animationDelay: "0s" }} />
+                  <i className="legend-spark" style={{ top: "22%", right: "12%", animationDelay: "0.7s" }} />
+                  <i className="legend-spark" style={{ bottom: "28%", left: "16%", animationDelay: "1.3s" }} />
+                  <i className="legend-spark" style={{ bottom: "18%", right: "14%", animationDelay: "1.9s" }} />
+                </>
+              )}
+              <div className="relative flex items-start justify-between">
+                <span
+                  className={`rounded-full px-2 py-0.5 text-[10px] font-semibold ${
+                    legend ? "legend-badge" : "bg-card/80"
+                  }`}
+                >
+                  {a.rarity}
+                </span>
                 <span className="text-[10px] font-semibold text-ink/70">{a.cost} pts</span>
               </div>
-              <div className="mx-auto mt-2 grid h-32 place-items-center">
+              <div className="relative mx-auto mt-2 grid h-32 place-items-center">
                 <img
                   src={`/shop/${a.id}.png?v=2`}
                   alt={a.name}
-                  className="h-32 w-32 object-contain drop-shadow-[0_12px_18px_rgba(40,20,60,0.18)]"
+                  className={`h-32 w-32 object-contain ${
+                    legend
+                      ? "drop-shadow-[0_10px_22px_rgba(232,200,122,0.45)]"
+                      : "drop-shadow-[0_12px_18px_rgba(40,20,60,0.18)]"
+                  }`}
                 />
               </div>
               <p className="mt-1 text-center text-sm font-semibold">{a.name}</p>
