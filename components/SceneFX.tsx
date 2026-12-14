@@ -48,15 +48,11 @@ export default function SceneFX({ running, muted, vols }: Props) {
       {cafe && <div className="fx-bg cafe" />}
       {lofi && <div className="fx-bg lofi" />}
       {wind && <div className="fx-bg wind" />}
-      {(rain || storm) && <div className={`fx-bg rain ${storm ? "storm" : ""}`} />}
+      {rain && <div className="fx-bg rain" />}
+      {storm && <div className="fx-bg storm" />}
 
-      {rain && <Drops n={14} />}
-      {storm && (
-        <>
-          <Drops n={20} heavy />
-          <div className="fx-flash" />
-        </>
-      )}
+      {rain && <Drops n={10} />}
+      {storm && <div className="fx-flash" />}
       {forest &&
         [0, 1, 2, 3].map((i) => (
           <i

@@ -497,26 +497,26 @@ input[type="range"]::-webkit-slider-thumb {
   animation: fx-waves-pan 22s linear infinite;
 }
 .fx-bg.fire {
-  background-image: url("/fx/fire-bg.jpg");
+  background-image: url("/fx/fire-bg.jpg?v=2");
   animation: fx-fire-pulse 1.6s ease-in-out infinite alternate;
 }
 .fx-bg.forest {
-  background-image: url("/fx/forest-bg.jpg");
+  background-image: url("/fx/forest-bg.jpg?v=2");
 }
 .fx-bg.cafe {
-  background-image: url("/fx/cafe-bg.jpg");
+  background-image: url("/fx/cafe-bg.jpg?v=2");
 }
 .fx-bg.lofi {
-  background-image: url("/fx/lofi-bg.jpg");
+  background-image: url("/fx/lofi-bg.jpg?v=2");
 }
 .fx-bg.wind {
-  background-image: url("/fx/wind-bg.jpg");
+  background-image: url("/fx/wind-bg.jpg?v=2");
 }
 .fx-bg.rain {
-  background-image: url("/fx/rain-bg.jpg");
+  background-image: url("/fx/rain-bg.jpg?v=2");
 }
 .fx-bg.storm {
-  filter: brightness(0.82) contrast(1.1);
+  background-image: url("/fx/storm-bg.jpg?v=2");
 }
 @keyframes fx-waves-pan {
   0% {
