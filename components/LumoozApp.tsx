@@ -236,7 +236,7 @@ function Onboarding() {
   const [avatar, setAvatar] = useState<BuddyId>("mallow");
 
   return (
-    <div className="flex h-full flex-col bg-gradient-to-b from-[#F7EFE4] via-[#F3E7FF] to-[#E7EEFF] px-6 pb-8 pt-14">
+    <div className="screen-pastel flex h-full flex-col px-6 pb-8 pt-14">
       <div className="mb-4 flex gap-1.5">
         {[0, 1, 2].map((i) => (
           <div
@@ -412,7 +412,7 @@ function HomeScreen({ onOpenSettings }: { onOpenSettings: () => void }) {
             <p className="mt-1 text-sm text-muted">{t("home.sub")}</p>
           </div>
           <div className="flex items-center gap-2">
-            <div className="rounded-full bg-butter px-3 py-2 text-xs font-semibold text-ink">{points} pts</div>
+            <div className="pts-chip rounded-full bg-butter px-3 py-2 text-xs font-semibold">{points} pts</div>
             <IconBtn onClick={toggleNightMode} className={nightMode ? "bg-btn text-btnfg" : ""}>
               {nightMode ? <Sun size={18} /> : <Moon size={18} />}
             </IconBtn>
@@ -455,10 +455,10 @@ function HomeScreen({ onOpenSettings }: { onOpenSettings: () => void }) {
       </div>
 
       <div className="px-5">
-        <div className={`relative overflow-hidden rounded-[28px] bg-gradient-to-br ${featured.accent} p-5`}>
-          <p className="text-[11px] font-semibold uppercase tracking-[0.16em] text-ink/60">{t("home.breath")}</p>
+        <div className={`on-pastel relative overflow-hidden rounded-[28px] bg-gradient-to-br ${featured.accent} p-5`}>
+          <p className="on-pastel-sub text-[11px] font-semibold uppercase tracking-[0.16em]">{t("home.breath")}</p>
           <h3 className="mt-1 text-xl font-semibold leading-snug">{t(`sk.${featured.id}.c`)}</h3>
-          <p className="mt-1 text-sm text-ink/60">{t("home.guided")}</p>
+          <p className="on-pastel-sub mt-1 text-sm">{t("home.guided")}</p>
           <button
             onClick={() =>
               prepareTimer({
@@ -531,15 +531,15 @@ function ExploreScreen() {
             onClick={() =>
               prepareTimer({ minutes: k.minutes, kind: k.id, title: t(`sk.${k.id}.t`), cue: t(`sk.${k.id}.u`) })
             }
-            className={`w-full overflow-hidden rounded-[28px] bg-gradient-to-br ${k.accent} p-5 text-left`}
+            className={`on-pastel w-full overflow-hidden rounded-[28px] bg-gradient-to-br ${k.accent} p-5 text-left`}
           >
             <div className="flex items-start justify-between">
               <div>
-                <span className="rounded-full bg-card/70 px-2.5 py-1 text-[10px] font-semibold uppercase tracking-wide">
+                <span className="rounded-full bg-card/80 px-2.5 py-1 text-[10px] font-semibold uppercase tracking-wide text-ink">
                   {t("explore.min", { tag: t(`sk.${k.id}.g`), n: k.minutes })}
                 </span>
                 <h3 className="mt-2 text-lg font-semibold">{t(`sk.${k.id}.t`)}</h3>
-                <p className="mt-1 text-sm text-ink/65">{t(`sk.${k.id}.c`)}</p>
+                <p className="on-pastel-sub mt-1 text-sm">{t(`sk.${k.id}.c`)}</p>
               </div>
               <Buddy id={avatarId} size={64} />
             </div>
@@ -662,7 +662,7 @@ function InsightsScreen() {
             </div>
           );
         })}
-        <div className="relative overflow-hidden rounded-[24px] bg-gradient-to-r from-[#FFF1C9] to-[#F3E7FF] p-4">
+        <div className="on-pastel relative overflow-hidden rounded-[24px] bg-gradient-to-r from-[#FFF1C9] to-[#F3E7FF] p-4">
           <p className="pr-16 text-sm font-medium">{t("insights.small")}</p>
           <div className="absolute -bottom-2 right-2">
             <Buddy id="sage" size={72} mood="happy" />
@@ -704,7 +704,7 @@ function ProfileScreen() {
       <h1 className="text-[28px] font-semibold">{t("profile.h1")}</h1>
       <p className="text-sm text-muted">{t("profile.sub")}</p>
 
-      <div className="mt-5 rounded-[32px] bg-gradient-to-b from-[#F6ECFF] to-card px-5 pb-5 pt-3 text-center shadow-card">
+      <div className="profile-hero mt-5 rounded-[32px] px-5 pb-5 pt-3 text-center shadow-card">
         <div className="mb-1 min-h-[44px]">
           <motion.p
             key={`${avatarId}-${lineI}`}
@@ -803,7 +803,7 @@ function ProfileScreen() {
           <p className="text-xs text-muted">{t("profile.atelierSub")}</p>
         </div>
         <div className="flex shrink-0 flex-col items-end gap-1.5">
-          <div className="rounded-full bg-butter px-3 py-1 text-xs font-semibold text-ink">{points} pts</div>
+          <div className="pts-chip rounded-full bg-butter px-3 py-1 text-xs font-semibold">{points} pts</div>
           {equipped.length > 0 && (
             <button
               type="button"
@@ -835,8 +835,8 @@ function ProfileScreen() {
             <div
               key={a.id}
               className={`overflow-hidden rounded-[28px] bg-gradient-to-br ${a.wash} p-3.5 shadow-card ring-2 ${
-                legend ? "legend-card ring-[#E8C87A]/80" : on ? "ring-ink" : "ring-transparent"
-              }`}
+                a.id === "cape" ? "text-white" : "on-pastel"
+              } ${legend ? "legend-card ring-[#E8C87A]/80" : on ? "ring-ink" : "ring-transparent"}`}
             >
               {legend && (
                 <>
@@ -857,7 +857,7 @@ function ProfileScreen() {
                 >
                   {t(`shop.${a.rarity.toLowerCase()}`)}
                 </span>
-                <span className="text-[10px] font-semibold text-ink/70">{a.cost} pts</span>
+                <span className={`text-[10px] font-semibold ${a.id === "cape" ? "text-white/75" : "on-pastel-sub"}`}>{a.cost} pts</span>
               </div>
               <div className="relative mx-auto mt-2 grid h-32 place-items-center">
                 <img
@@ -871,11 +871,11 @@ function ProfileScreen() {
                 />
               </div>
               <p className="mt-1 text-center text-sm font-semibold">{t(`acc.${a.id}`)}</p>
-              <p className="mb-2 text-center text-[10px] leading-snug text-ink/60">{t(`acc.${a.id}Hint`)}</p>
+              <p className={`mb-2 text-center text-[10px] leading-snug ${a.id === "cape" ? "text-white/70" : "on-pastel-sub"}`}>{t(`acc.${a.id}Hint`)}</p>
               {have ? (
                 <button
                   onClick={() => toggleEquip(a.id)}
-                  className={`h-9 w-full rounded-full text-xs font-semibold ${on ? "bg-btn text-btnfg" : "bg-card"}`}
+                  className={`h-9 w-full rounded-full text-xs font-semibold ${on ? "bg-btn text-btnfg" : "bg-card text-ink"}`}
                 >
                   {on ? t("profile.wearing") : t("profile.wear")}
                 </button>
@@ -1108,11 +1108,11 @@ function TimerScreen() {
                 key={sc.id}
                 type="button"
                 onClick={() => pickScene(sc.id)}
-                className={`rounded-[22px] bg-gradient-to-br ${sc.wash} p-2.5 text-left ring-2 ${active ? "ring-ink" : "ring-transparent"}`}
+                className={`on-pastel rounded-[22px] bg-gradient-to-br ${sc.wash} p-2.5 text-left ring-2 ${active ? "ring-ink" : "ring-transparent"}`}
               >
                 <sc.icon size={16} />
                 <p className="mt-1 text-[11px] font-semibold leading-tight">{t(`scene.${sc.id}`)}</p>
-                <p className="text-[9px] leading-snug text-ink/60">{t(`scene.${sc.id}H`)}</p>
+                <p className="on-pastel-sub text-[9px] leading-snug">{t(`scene.${sc.id}H`)}</p>
               </button>
             );
           })}
@@ -1623,9 +1623,9 @@ export default function LumoozApp() {
   return (
     <Phone>
       {!hydrateDone ? (
-        <div className="flex h-full flex-col items-center justify-center bg-gradient-to-b from-[#F7EFE4] to-[#E7D7FF]">
+        <div className="splash-pastel flex h-full flex-col items-center justify-center">
           <Buddy id="mallow" size={140} mood="happy" breathing />
-          <p className="mt-4 text-sm font-semibold tracking-[0.22em] text-ink/70">LUMOOZ</p>
+          <p className="mt-4 text-sm font-semibold tracking-[0.22em] text-ink">LUMOOZ</p>
         </div>
       ) : !hasOnboarded ? (
         <Onboarding />
