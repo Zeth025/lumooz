@@ -304,16 +304,17 @@ input[type="range"]::-webkit-slider-thumb {
   top: -40%;
   left: 0;
   height: 180%;
-  width: 42%;
+  width: 55%;
   background: linear-gradient(
     105deg,
-    transparent 30%,
-    rgba(255, 236, 180, 0.0) 42%,
-    rgba(255, 244, 210, 0.55) 50%,
-    rgba(196, 170, 255, 0.22) 58%,
-    transparent 70%
+    transparent 28%,
+    rgba(255, 236, 180, 0.15) 40%,
+    rgba(255, 252, 230, 0.85) 50%,
+    rgba(210, 180, 255, 0.45) 58%,
+    transparent 72%
   );
-  animation: legend-shine 4.2s ease-in-out infinite;
+  animation: legend-shine 2.6s ease-in-out infinite;
+  filter: blur(0.4px);
 }
 
 .legend-badge {
@@ -333,22 +334,124 @@ input[type="range"]::-webkit-slider-thumb {
   animation: legend-spark 2.4s ease-in-out infinite;
 }
 
-.legend-aura {
+.legend-aura,
+.rare-aura {
   pointer-events: none;
   position: absolute;
-  inset: 6%;
-  border-radius: 40%;
+  inset: 2%;
+  border-radius: 46%;
+  animation: legend-glow 2.4s ease-in-out infinite;
+}
+
+.legend-aura {
   box-shadow:
-    0 0 22px 4px rgba(232, 200, 122, 0.28),
-    0 0 40px 10px rgba(124, 92, 255, 0.16);
-  animation: legend-glow 3.6s ease-in-out infinite;
+    0 0 18px 6px rgba(255, 236, 170, 0.7),
+    0 0 42px 14px rgba(232, 200, 122, 0.55),
+    0 0 70px 22px rgba(124, 92, 255, 0.38);
+}
+
+.legend-aura::after {
+  content: "";
+  position: absolute;
+  inset: 8%;
+  border-radius: 50%;
+  background: conic-gradient(
+    from 0deg,
+    rgba(255, 236, 170, 0.0),
+    rgba(255, 236, 170, 0.55),
+    rgba(180, 140, 255, 0.45),
+    rgba(255, 236, 170, 0.0)
+  );
+  filter: blur(10px);
+  animation: legend-spin 6s linear infinite;
+  opacity: 0.85;
+}
+
+.rare-aura {
+  box-shadow:
+    0 0 16px 5px rgba(210, 225, 255, 0.55),
+    0 0 36px 12px rgba(160, 180, 255, 0.4),
+    0 0 52px 16px rgba(180, 140, 255, 0.28);
+}
+
+.rare-card {
+  position: relative;
+  box-shadow:
+    0 12px 28px rgba(70, 50, 140, 0.2),
+    0 0 0 1px rgba(186, 170, 255, 0.7),
+    inset 0 0 36px rgba(186, 170, 255, 0.12);
+}
+
+.rare-badge {
+  background: linear-gradient(135deg, #e8e4ff 0%, #b8c4ff 40%, #8b7cff 75%, #f3e9ff 100%);
+  color: #1a1440;
+  box-shadow: 0 4px 12px rgba(80, 60, 160, 0.28);
+}
+
+.nick-wrap {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  position: relative;
+}
+
+.nick-wrap.legend,
+.nick-wrap.rare {
+  padding: 4px 10px 4px 12px;
+  border-radius: 999px;
+  overflow: hidden;
+}
+
+.nick-wrap.legend {
+  background: linear-gradient(135deg, #2a1a08 0%, #4a320c 40%, #3a2060 100%);
+  color: #ffe9a8;
+  box-shadow:
+    0 0 0 1px rgba(248, 231, 168, 0.85),
+    0 8px 20px rgba(140, 90, 20, 0.35),
+    0 0 24px rgba(232, 200, 122, 0.45);
+}
+
+.nick-wrap.rare {
+  background: linear-gradient(135deg, #1a1640 0%, #2a2460 50%, #3a3080 100%);
+  color: #e8e4ff;
+  box-shadow:
+    0 0 0 1px rgba(186, 170, 255, 0.8),
+    0 8px 18px rgba(70, 50, 160, 0.3),
+    0 0 20px rgba(160, 180, 255, 0.4);
+}
+
+.nick-pill {
+  font-size: 9px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  border-radius: 999px;
+  padding: 2px 7px;
+}
+
+.nick-wrap.legend .nick-pill {
+  background: linear-gradient(135deg, #f8e7a8, #e0b95a 40%, #8b5cff 72%, #f3d98a);
+  color: #1c1208;
+}
+
+.nick-wrap.rare .nick-pill {
+  background: linear-gradient(135deg, #e8e4ff, #b8c4ff 50%, #8b7cff);
+  color: #1a1440;
+}
+
+@keyframes legend-spin {
+  to {
+    transform: rotate(360deg);
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {
   .legend-foil span,
   .legend-spark,
   .legend-card::before,
-  .legend-aura {
+  .legend-aura,
+  .rare-aura,
+  .legend-aura::after {
     animation: none;
   }
 }

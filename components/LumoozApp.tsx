@@ -25,20 +25,51 @@ import {
   Compass,
   Music,
   Moon,
-  Sun
+  Sun,
+  Trash2,
+  Clock
 } from "lucide-react";
 import Buddy from "@/components/Buddy";
 import { ACCESSORIES, BUDDIES, getBuddy, type AccessoryId, type BuddyId, type Mood } from "@/lib/buddies";
 import {
-  CUES,
   SESSION_KINDS,
   formatMinutes,
-  greeting,
   localISODate,
   weekDays
 } from "@/lib/sessions";
 import { ambient, playBuddyChirp } from "@/lib/audio";
 import { useStore, type Tab } from "@/store/useStore";
+import { CUE_KEYS, translate } from "@/lib/i18n";
+import { wearTier } from "@/lib/rarity";
+
+function useT() {
+  const locale = useStore((s) => s.locale);
+  return (key: string, vars?: Record<string, string | number>) => translate(locale, key, vars);
+}
+
+function greetKey() {
+  const h = new Date().getHours();
+  if (h < 12) return "greet.morning";
+  if (h < 17) return "greet.afternoon";
+  return "greet.evening";
+}
+
+function NickName({ name, className = "" }: { name: string; className?: string }) {
+  const equipped = useStore((s) => s.equipped);
+  const t = useT();
+  const tier = wearTier(equipped);
+  if (!name) return null;
+  if (tier === "none") return <span className={className}>{name}</span>;
+  return (
+    <span className={`nick-wrap ${tier} ${className}`}>
+      <span className="legend-foil" aria-hidden>
+        <span />
+      </span>
+      <span className="relative z-[1]">{name}</span>
+      <span className="nick-pill relative z-[1]">{t(tier === "legend" ? "shop.legend" : "shop.rare")}</span>
+    </span>
+  );
+}
 
 const SOUNDS = [
   { id: "lofi", name: "Lofi", icon: Music },
@@ -152,23 +183,13 @@ function ProgressRing({
 
 function Phone({ children }: { children: React.ReactNode }) {
   const night = useStore((s) => s.nightMode);
+  const locale = useStore((s) => s.locale);
   useEffect(() => {
     document.documentElement.setAttribute("data-theme", night ? "night" : "day");
   }, [night]);
   useEffect(() => {
-    const gift = () => {
-      if (useStore.getState().focusPoints < 2000) {
-        useStore.setState({ focusPoints: 2000 });
-      }
-    };
-    gift();
-    const unsub = useStore.persist.onFinishHydration(gift);
-    const t = window.setTimeout(gift, 50);
-    return () => {
-      unsub();
-      window.clearTimeout(t);
-    };
-  }, []);
+    document.documentElement.lang = locale === "id" ? "id" : "en";
+  }, [locale]);
   return (
     <div
       data-theme={night ? "night" : "day"}
@@ -207,6 +228,9 @@ function IconBtn({
 
 function Onboarding() {
   const completeOnboarding = useStore((s) => s.completeOnboarding);
+  const locale = useStore((s) => s.locale);
+  const setLocale = useStore((s) => s.setLocale);
+  const t = useT();
   const [step, setStep] = useState(0);
   const [name, setName] = useState("");
   const [avatar, setAvatar] = useState<BuddyId>("mallow");
@@ -230,15 +254,27 @@ function Onboarding() {
             exit={{ opacity: 0, y: -12 }}
             className="flex flex-1 flex-col"
           >
-            <p className="text-xs font-semibold tracking-[0.22em] text-lavender">LUMOOZ</p>
+            <p className="text-xs font-semibold tracking-[0.22em] text-lavender">{t("on.kicker")}</p>
+            <div className="mt-3 flex gap-2">
+              {(["en", "id"] as const).map((code) => (
+                <button
+                  key={code}
+                  type="button"
+                  onClick={() => setLocale(code)}
+                  className={`h-8 rounded-full px-3 text-xs font-semibold ${
+                    locale === code ? "bg-btn text-btnfg" : "bg-card"
+                  }`}
+                >
+                  {t(code === "en" ? "lang.en" : "lang.id")}
+                </button>
+              ))}
+            </div>
             <h1 className="mt-3 text-[34px] font-semibold leading-[1.1] text-ink">
-              A brighter you,
-              <br />a calmer tomorrow.
+              {t("on.h1a")}
+              <br />
+              {t("on.h1b")}
             </h1>
-            <p className="mt-3 text-sm leading-relaxed text-muted">
-              Soft focus sessions, ambient sound, and a Focus Buddy that grows with your streak —
-              never with guilt.
-            </p>
+            <p className="mt-3 text-sm leading-relaxed text-muted">{t("on.body")}</p>
             <div className="flex flex-1 items-center justify-center">
               <div className="relative">
                 <div className="pulse-ring absolute inset-[-18px] rounded-full bg-lilac/40" />
@@ -250,7 +286,7 @@ function Onboarding() {
               onClick={() => setStep(1)}
               className="mt-auto h-14 rounded-full bg-btn text-base font-semibold text-btnfg"
             >
-              Begin gently
+              {t("on.begin")}
             </button>
           </motion.div>
         )}
@@ -262,25 +298,25 @@ function Onboarding() {
             exit={{ opacity: 0, y: -12 }}
             className="flex flex-1 flex-col"
           >
-            <h2 className="text-[30px] font-semibold leading-tight text-ink">What should we call you?</h2>
-            <p className="mt-2 text-sm text-muted">A first name is enough. LumooZ keeps everything on this device.</p>
+            <h2 className="text-[30px] font-semibold leading-tight text-ink">{t("on.call")}</h2>
+            <p className="mt-2 text-sm text-muted">{t("on.callSub")}</p>
             <input
               autoFocus
               value={name}
               onChange={(e) => setName(e.target.value)}
-              placeholder="Your name"
+              placeholder={t("on.placeholder")}
               className="mt-8 h-14 rounded-2xl bg-card px-5 text-lg outline-none ring-1 ring-black/5 placeholder:text-muted/70"
             />
             <div className="mt-auto flex gap-3">
               <button onClick={() => setStep(0)} className="h-14 flex-1 rounded-full bg-card font-semibold">
-                Back
+                {t("on.back")}
               </button>
               <button
                 onClick={() => setStep(2)}
                 disabled={!name.trim()}
                 className="h-14 flex-[1.4] rounded-full bg-btn font-semibold text-btnfg disabled:opacity-40"
               >
-                Continue
+                {t("on.next")}
               </button>
             </div>
           </motion.div>
@@ -293,8 +329,8 @@ function Onboarding() {
             exit={{ opacity: 0, y: -12 }}
             className="flex flex-1 flex-col"
           >
-            <h2 className="text-[28px] font-semibold leading-tight text-ink">Choose a Focus Buddy</h2>
-            <p className="mt-2 text-sm text-muted">They’ll sit with you during sessions. You can change later.</p>
+            <h2 className="text-[28px] font-semibold leading-tight text-ink">{t("on.pick")}</h2>
+            <p className="mt-2 text-sm text-muted">{t("on.pickSub")}</p>
             <div className="mt-4 flex flex-col items-center">
               <p className="speech-bubble mb-2">{getBuddy(avatar).lines[0]}</p>
               <Buddy id={avatar} size={140} mood="happy" breathing />
@@ -318,13 +354,13 @@ function Onboarding() {
             </div>
             <div className="mt-auto flex gap-3 pt-4">
               <button onClick={() => setStep(1)} className="h-14 flex-1 rounded-full bg-card font-semibold">
-                Back
+                {t("on.back")}
               </button>
               <button
                 onClick={() => completeOnboarding(name, avatar)}
                 className="h-14 flex-[1.4] rounded-full bg-btn font-semibold text-btnfg"
               >
-                Meet {getBuddy(avatar).name}
+                {t("on.meet", { name: getBuddy(avatar).name })}
               </button>
             </div>
           </motion.div>
@@ -335,6 +371,7 @@ function Onboarding() {
 }
 
 function HomeScreen({ onOpenSettings }: { onOpenSettings: () => void }) {
+  const t = useT();
   const name = useStore((s) => s.name);
   const avatarId = useStore((s) => s.avatarId);
   const sessions = useStore((s) => s.sessions);
@@ -363,11 +400,16 @@ function HomeScreen({ onOpenSettings }: { onOpenSettings: () => void }) {
         <div className="absolute left-10 top-24 h-28 w-28 rounded-full bg-lilac/40 blur-2xl" />
         <div className="relative flex items-start justify-between">
           <div>
-            <p className="text-sm text-muted">{greeting()}</p>
+            <p className="text-sm text-muted">{t(greetKey())}</p>
             <h1 className="text-[28px] font-semibold leading-tight text-ink">
-              You’re doing well{name ? `, ${name.split(" ")[0]}` : ""}
+              {t("home.well")}
+              {name ? (
+                <>
+                  , <NickName name={name.split(" ")[0]} />
+                </>
+              ) : null}
             </h1>
-            <p className="mt-1 text-sm text-muted">A calmer, brighter you is always possible.</p>
+            <p className="mt-1 text-sm text-muted">{t("home.sub")}</p>
           </div>
           <div className="flex items-center gap-2">
             <div className="rounded-full bg-butter px-3 py-2 text-xs font-semibold text-ink">{points} pts</div>
@@ -386,12 +428,11 @@ function HomeScreen({ onOpenSettings }: { onOpenSettings: () => void }) {
               <Buddy id={avatarId} size={96} mood={mood} breathing accessories={equipped} />
             </ProgressRing>
             <div className="flex-1">
-              <p className="text-xs font-semibold uppercase tracking-wider text-muted">Daily balance</p>
+              <p className="text-xs font-semibold uppercase tracking-wider text-muted">{t("home.balance")}</p>
               <p className="text-4xl font-semibold text-ink">{Math.round(pct * 100)}%</p>
-              <p className="mt-1 text-sm text-muted">More presence today</p>
+              <p className="mt-1 text-sm text-muted">{t("home.presence")}</p>
               <p className="mt-3 text-xs leading-relaxed text-muted">
-                A kinder day lives here — {todayMinutes} min across {todayCount} session
-                {todayCount === 1 ? "" : "s"}.
+                {t(todayCount === 1 ? "home.kindDay" : "home.kindDays", { min: todayMinutes, n: todayCount })}
               </p>
             </div>
           </div>
@@ -399,10 +440,10 @@ function HomeScreen({ onOpenSettings }: { onOpenSettings: () => void }) {
 
         <div className="mt-4 grid grid-cols-4 gap-2">
           {[
-            { k: "Mind", v: streak > 0 ? "Calmer" : "Soft", icon: Sparkles },
-            { k: "Move", v: `${Math.min(todayCount, 3)} of 3`, icon: Wind },
-            { k: "Focus", v: formatMinutes(todayMinutes || total), icon: Leaf },
-            { k: "Mood", v: mood === "happy" ? "Brighter" : mood === "sad" ? "Gentle" : "Steady", icon: User }
+            { k: t("home.mind"), v: streak > 0 ? t("home.calmer") : t("home.soft"), icon: Sparkles },
+            { k: t("home.move"), v: `${Math.min(todayCount, 3)} / 3`, icon: Wind },
+            { k: t("home.focus"), v: formatMinutes(todayMinutes || total), icon: Leaf },
+            { k: t("home.mood"), v: mood === "happy" ? t("home.brighter") : mood === "sad" ? t("home.gentle") : t("home.steady"), icon: User }
           ].map((s) => (
             <div key={s.k} className="rounded-2xl bg-card/80 px-2 py-3 text-center">
               <s.icon size={16} className="mx-auto mb-1 text-lavender" />
@@ -415,9 +456,9 @@ function HomeScreen({ onOpenSettings }: { onOpenSettings: () => void }) {
 
       <div className="px-5">
         <div className={`relative overflow-hidden rounded-[28px] bg-gradient-to-br ${featured.accent} p-5`}>
-          <p className="text-[11px] font-semibold uppercase tracking-[0.16em] text-ink/60">Take a breath</p>
-          <h3 className="mt-1 text-xl font-semibold leading-snug">{featured.copy}</h3>
-          <p className="mt-1 text-sm text-ink/60">Guided breathing for a lighter mind.</p>
+          <p className="text-[11px] font-semibold uppercase tracking-[0.16em] text-ink/60">{t("home.breath")}</p>
+          <h3 className="mt-1 text-xl font-semibold leading-snug">{t(`sk.${featured.id}.c`)}</h3>
+          <p className="mt-1 text-sm text-ink/60">{t("home.guided")}</p>
           <button
             onClick={() =>
               prepareTimer({
@@ -429,7 +470,7 @@ function HomeScreen({ onOpenSettings }: { onOpenSettings: () => void }) {
             }
             className="mt-4 inline-flex h-11 items-center rounded-full bg-btn px-5 text-sm font-semibold text-btnfg"
           >
-            Start session →
+            {t("home.start")}
           </button>
           <div className="pointer-events-none absolute -bottom-4 -right-3 opacity-90">
             <Buddy id={avatarId} size={110} mood="calm" accessories={equipped} />
@@ -437,15 +478,15 @@ function HomeScreen({ onOpenSettings }: { onOpenSettings: () => void }) {
         </div>
 
         <div className="mt-6 flex items-end justify-between">
-          <h3 className="text-lg font-semibold">Today</h3>
-          <span className="text-sm text-muted">See all</span>
+          <h3 className="text-lg font-semibold">{t("home.today")}</h3>
+          <span className="text-sm text-muted">{t("home.seeAll")}</span>
         </div>
         <div className="mt-3 space-y-2">
           {[
-            { t: "08:00", title: "Morning breath", sub: "3 min · Feeling clearer", kind: SESSION_KINDS[0] },
-            { t: "12:30", title: "Mindful walk", sub: "15 min · Breathe the light", kind: SESSION_KINDS[4] },
-            { t: "17:00", title: "Stretch break", sub: "5 min · Loosen and reset", kind: SESSION_KINDS[5] },
-            { t: "21:00", title: "Wind down", sub: "10 min · Prepare for restful sleep", kind: SESSION_KINDS[1] }
+            { t: "08:00", title: t("home.row1t"), sub: t("home.row1s"), kind: SESSION_KINDS[0] },
+            { t: "12:30", title: t("home.row2t"), sub: t("home.row2s"), kind: SESSION_KINDS[4] },
+            { t: "17:00", title: t("home.row3t"), sub: t("home.row3s"), kind: SESSION_KINDS[5] },
+            { t: "21:00", title: t("home.row4t"), sub: t("home.row4s"), kind: SESSION_KINDS[1] }
           ].map((row, i) => (
             <button
               key={row.t}
@@ -475,29 +516,30 @@ function HomeScreen({ onOpenSettings }: { onOpenSettings: () => void }) {
 }
 
 function ExploreScreen() {
+  const t = useT();
   const prepareTimer = useStore((s) => s.prepareTimer);
   const avatarId = useStore((s) => s.avatarId);
   return (
     <div className="phone-scroll h-full overflow-y-auto px-5 pb-28 pt-12">
-      <p className="text-xs font-semibold tracking-[0.2em] text-lavender">EXPLORE</p>
-      <h1 className="mt-1 text-[28px] font-semibold">Recharge rooms</h1>
-      <p className="mt-1 text-sm text-muted">Small steps. Brighter days. Pick a length that feels kind.</p>
+      <p className="text-xs font-semibold tracking-[0.2em] text-lavender">{t("explore.kicker")}</p>
+      <h1 className="mt-1 text-[28px] font-semibold">{t("explore.h1")}</h1>
+      <p className="mt-1 text-sm text-muted">{t("explore.sub")}</p>
       <div className="mt-5 space-y-3">
         {SESSION_KINDS.map((k) => (
           <button
             key={k.id}
             onClick={() =>
-              prepareTimer({ minutes: k.minutes, kind: k.id, title: k.title, cue: k.cue })
+              prepareTimer({ minutes: k.minutes, kind: k.id, title: t(`sk.${k.id}.t`), cue: t(`sk.${k.id}.u`) })
             }
             className={`w-full overflow-hidden rounded-[28px] bg-gradient-to-br ${k.accent} p-5 text-left`}
           >
             <div className="flex items-start justify-between">
               <div>
                 <span className="rounded-full bg-card/70 px-2.5 py-1 text-[10px] font-semibold uppercase tracking-wide">
-                  {k.tag} · {k.minutes} min
+                  {t("explore.min", { tag: t(`sk.${k.id}.g`), n: k.minutes })}
                 </span>
-                <h3 className="mt-2 text-lg font-semibold">{k.title}</h3>
-                <p className="mt-1 text-sm text-ink/65">{k.copy}</p>
+                <h3 className="mt-2 text-lg font-semibold">{t(`sk.${k.id}.t`)}</h3>
+                <p className="mt-1 text-sm text-ink/65">{t(`sk.${k.id}.c`)}</p>
               </div>
               <Buddy id={avatarId} size={64} />
             </div>
@@ -509,6 +551,8 @@ function ExploreScreen() {
 }
 
 function InsightsScreen() {
+  const t = useT();
+  const locale = useStore((s) => s.locale);
   const sessions = useStore((s) => s.sessions);
   const days = weekDays();
   const byDay = days.map((d) => {
@@ -538,33 +582,33 @@ function InsightsScreen() {
     <div className="phone-scroll h-full overflow-y-auto px-5 pb-28 pt-12">
       <div className="flex items-center justify-between">
         <div>
-          <h1 className="text-[28px] font-semibold">Your week</h1>
-          <p className="text-sm text-muted">A little more room to recharge.</p>
+          <h1 className="text-[28px] font-semibold">{t("insights.h1")}</h1>
+          <p className="text-sm text-muted">{t("insights.sub")}</p>
         </div>
         <div className="flex items-center gap-1 rounded-full bg-card px-2 py-1 text-xs text-muted">
           <ChevronLeft size={14} />
-          {days[0].date.toLocaleDateString("en-US", { month: "short", day: "numeric" })}–
-          {days[6].date.toLocaleDateString("en-US", { day: "numeric" })}
+          {days[0].date.toLocaleDateString(locale === "id" ? "id-ID" : "en-US", { month: "short", day: "numeric" })}–
+          {days[6].date.toLocaleDateString(locale === "id" ? "id-ID" : "en-US", { day: "numeric" })}
           <ChevronRight size={14} />
         </div>
       </div>
 
       <div className="mt-5 rounded-[28px] bg-card p-4 shadow-card">
         <div className="flex items-center justify-between">
-          <p className="text-sm font-semibold">Energy check-ins</p>
+          <p className="text-sm font-semibold">{t("insights.energy")}</p>
           <div className="flex gap-2 text-[10px] text-muted">
             <span className="flex items-center gap-1">
-              <i className="h-2 w-2 rounded-full bg-lavender" /> Low
+              <i className="h-2 w-2 rounded-full bg-lavender" /> {t("insights.low")}
             </span>
             <span className="flex items-center gap-1">
-              <i className="h-2 w-2 rounded-full bg-butter" /> Okay
+              <i className="h-2 w-2 rounded-full bg-butter" /> {t("insights.okay")}
             </span>
             <span className="flex items-center gap-1">
-              <i className="h-2 w-2 rounded-full bg-mint" /> Full
+              <i className="h-2 w-2 rounded-full bg-mint" /> {t("insights.full")}
             </span>
           </div>
         </div>
-        <p className="text-xs text-muted">Your personal ratings</p>
+        <p className="text-xs text-muted">{t("insights.ratings")}</p>
         <div className="mt-4 flex h-36 items-end justify-between gap-2">
           {byDay.map((d) => (
             <div key={d.key} className="flex flex-1 flex-col items-center gap-2">
@@ -577,7 +621,7 @@ function InsightsScreen() {
                   }}
                 />
               </div>
-              <span className="text-[10px] text-muted">{d.label}</span>
+              <span className="text-[10px] text-muted">{t(`wd.${d.label}`)}</span>
             </div>
           ))}
         </div>
@@ -586,19 +630,19 @@ function InsightsScreen() {
       <div className="mt-3 grid grid-cols-2 gap-3">
         <div className="rounded-[24px] bg-card p-4">
           <p className="text-3xl font-semibold">{weekSessions}</p>
-          <p className="text-xs text-muted">Recharge sessions</p>
+          <p className="text-xs text-muted">{t("insights.sessions")}</p>
         </div>
         <div className="rounded-[24px] bg-card p-4">
           <p className="text-3xl font-semibold">{weekMins} min</p>
-          <p className="text-xs text-muted">Time for yourself</p>
+          <p className="text-xs text-muted">{t("insights.time")}</p>
         </div>
       </div>
 
-      <h3 className="mt-6 text-lg font-semibold">What helped</h3>
+      <h3 className="mt-6 text-lg font-semibold">{t("insights.helped")}</h3>
       <div className="mt-3 space-y-2">
         {helped.length === 0 && (
           <div className="rounded-[24px] bg-card p-4 text-sm text-muted">
-            Finish a session and it will show up here. Small breaks still count.
+            {t("insights.empty")}
           </div>
         )}
         {helped.map(([kind, n]) => {
@@ -609,9 +653,9 @@ function InsightsScreen() {
                 <Leaf size={18} />
               </div>
               <div className="flex-1">
-                <p className="text-sm font-semibold">{meta?.title || kind}</p>
+                <p className="text-sm font-semibold">{meta ? t(`sk.${meta.id}.t`) : kind}</p>
                 <p className="text-xs text-muted">
-                  {n} session{n === 1 ? "" : "s"}
+                  {t(n === 1 ? "insights.nSession" : "insights.nSessions", { n })}
                 </p>
               </div>
               <ChevronRight size={16} className="text-muted" />
@@ -619,7 +663,7 @@ function InsightsScreen() {
           );
         })}
         <div className="relative overflow-hidden rounded-[24px] bg-gradient-to-r from-[#FFF1C9] to-[#F3E7FF] p-4">
-          <p className="pr-16 text-sm font-medium">Small breaks still count.</p>
+          <p className="pr-16 text-sm font-medium">{t("insights.small")}</p>
           <div className="absolute -bottom-2 right-2">
             <Buddy id="sage" size={72} mood="happy" />
           </div>
@@ -630,6 +674,7 @@ function InsightsScreen() {
 }
 
 function ProfileScreen() {
+  const t = useT();
   const name = useStore((s) => s.name);
   const avatarId = useStore((s) => s.avatarId);
   const total = useStore((s) => s.totalFocusMinutes);
@@ -656,8 +701,8 @@ function ProfileScreen() {
 
   return (
     <div className="phone-scroll h-full overflow-y-auto px-5 pb-28 pt-12">
-      <h1 className="text-[28px] font-semibold">Profile</h1>
-      <p className="text-sm text-muted">Your buddy, your pace.</p>
+      <h1 className="text-[28px] font-semibold">{t("profile.h1")}</h1>
+      <p className="text-sm text-muted">{t("profile.sub")}</p>
 
       <div className="mt-5 rounded-[32px] bg-gradient-to-b from-[#F6ECFF] to-card px-5 pb-5 pt-3 text-center shadow-card">
         <div className="mb-1 min-h-[44px]">
@@ -679,28 +724,28 @@ function ProfileScreen() {
           className="mx-auto"
           onSpeak={() => setLineI((n) => n + 1)}
         />
-        <p className="mt-1 text-xl font-semibold">{name}</p>
-        <p className="text-sm text-muted">
-          with {pal.name} · {pal.role}
+        <p className="mt-1 text-xl font-semibold">
+          <NickName name={name} />
         </p>
+        <p className="text-sm text-muted">{t("profile.with", { name: pal.name, role: pal.role })}</p>
         <p className="mx-auto mt-2 max-w-[280px] text-[12px] leading-relaxed text-ink/65">{pal.about}</p>
         <div className="mt-4 grid grid-cols-3 gap-2">
           <div className="rounded-2xl bg-card py-3">
             <p className="text-lg font-semibold">{streak}</p>
-            <p className="text-[10px] text-muted">Day streak</p>
+            <p className="text-[10px] text-muted">{t("profile.streak")}</p>
           </div>
           <div className="rounded-2xl bg-card py-3">
             <p className="text-lg font-semibold">{formatMinutes(total)}</p>
-            <p className="text-[10px] text-muted">Total focus</p>
+            <p className="text-[10px] text-muted">{t("profile.total")}</p>
           </div>
           <div className="rounded-2xl bg-card py-3">
             <p className="text-lg font-semibold">{points}</p>
-            <p className="text-[10px] text-muted">Focus points</p>
+            <p className="text-[10px] text-muted">{t("profile.pts")}</p>
           </div>
         </div>
         <div className="mt-4 flex gap-2">
           <button onClick={() => setPicking((v) => !v)} className="h-10 flex-1 rounded-full bg-btn text-sm font-semibold text-btnfg">
-            Change buddy
+            {t("profile.change")}
           </button>
           <button
             onClick={() => {
@@ -709,7 +754,7 @@ function ProfileScreen() {
             }}
             className="h-10 flex-1 rounded-full bg-card text-sm font-semibold"
           >
-            Edit name
+            {t("profile.edit")}
           </button>
         </div>
       </div>
@@ -728,7 +773,7 @@ function ProfileScreen() {
             }}
             className="mt-2 h-10 w-full rounded-full bg-btn text-sm font-semibold text-btnfg"
           >
-            Save
+            {t("profile.save")}
           </button>
         </div>
       )}
@@ -754,8 +799,8 @@ function ProfileScreen() {
 
       <div className="mt-6 flex items-end justify-between gap-3">
         <div>
-          <h3 className="text-lg font-semibold">Buddy atelier</h3>
-          <p className="text-xs text-muted">10 looks. Try them on. Nothing here is meant to pressure you.</p>
+          <h3 className="text-lg font-semibold">{t("profile.atelier")}</h3>
+          <p className="text-xs text-muted">{t("profile.atelierSub")}</p>
         </div>
         <div className="flex shrink-0 flex-col items-end gap-1.5">
           <div className="rounded-full bg-butter px-3 py-1 text-xs font-semibold text-ink">{points} pts</div>
@@ -765,19 +810,19 @@ function ProfileScreen() {
               onClick={unequipAll}
               className="rounded-full bg-card px-3 py-1 text-[11px] font-semibold text-ink ring-1 ring-ink/10"
             >
-              Unwear all
+              {t("profile.unwear")}
             </button>
           )}
         </div>
       </div>
       <div className="mt-3 flex gap-2 overflow-x-auto no-scrollbar">
-        {(["all", "cozy", "glow", "playful"] as const).map((t) => (
+        {(["all", "cozy", "glow", "playful"] as const).map((tone) => (
           <button
-            key={t}
-            onClick={() => setShopTone(t)}
-            className={`h-8 shrink-0 rounded-full px-3 text-xs font-semibold capitalize ${shopTone === t ? "bg-btn text-btnfg" : "bg-card"}`}
+            key={tone}
+            onClick={() => setShopTone(tone)}
+            className={`h-8 shrink-0 rounded-full px-3 text-xs font-semibold capitalize ${shopTone === tone ? "bg-btn text-btnfg" : "bg-card"}`}
           >
-            {t}
+            {t(`profile.${tone}`)}
           </button>
         ))}
       </div>
@@ -810,14 +855,14 @@ function ProfileScreen() {
                     legend ? "legend-badge" : "bg-card/80"
                   }`}
                 >
-                  {a.rarity}
+                  {t(`shop.${a.rarity.toLowerCase()}`)}
                 </span>
                 <span className="text-[10px] font-semibold text-ink/70">{a.cost} pts</span>
               </div>
               <div className="relative mx-auto mt-2 grid h-32 place-items-center">
                 <img
                   src={`/shop/${a.id}.png?v=2`}
-                  alt={a.name}
+                  alt={t(`acc.${a.id}`)}
                   className={`h-32 w-32 object-contain ${
                     legend
                       ? "drop-shadow-[0_10px_22px_rgba(232,200,122,0.45)]"
@@ -825,14 +870,14 @@ function ProfileScreen() {
                   }`}
                 />
               </div>
-              <p className="mt-1 text-center text-sm font-semibold">{a.name}</p>
-              <p className="mb-2 text-center text-[10px] leading-snug text-ink/60">{a.hint}</p>
+              <p className="mt-1 text-center text-sm font-semibold">{t(`acc.${a.id}`)}</p>
+              <p className="mb-2 text-center text-[10px] leading-snug text-ink/60">{t(`acc.${a.id}Hint`)}</p>
               {have ? (
                 <button
                   onClick={() => toggleEquip(a.id)}
                   className={`h-9 w-full rounded-full text-xs font-semibold ${on ? "bg-btn text-btnfg" : "bg-card"}`}
                 >
-                  {on ? "Wearing" : "Wear"}
+                  {on ? t("profile.wearing") : t("profile.wear")}
                 </button>
               ) : (
                 <button
@@ -840,7 +885,7 @@ function ProfileScreen() {
                   disabled={points < a.cost}
                   className="h-9 w-full rounded-full bg-btn text-xs font-semibold text-btnfg disabled:opacity-40"
                 >
-                  Get look
+                  {t("profile.get")}
                 </button>
               )}
             </div>
@@ -850,17 +895,19 @@ function ProfileScreen() {
 
       <button
         onClick={() => {
-          if (confirm("Reset all local LumooZ data on this device?")) resetData();
+          if (confirm(t("profile.resetAsk"))) resetData();
         }}
         className="mt-6 w-full text-center text-xs text-muted underline"
       >
-        Reset local data
+        {t("profile.reset")}
       </button>
     </div>
   );
 }
 
 function TimerScreen() {
+  const t = useT();
+  const locale = useStore((s) => s.locale);
   const timer = useStore((s) => s.timer);
   const setTab = useStore((s) => s.setTab);
   const completeSession = useStore((s) => s.completeSession);
@@ -888,11 +935,11 @@ function TimerScreen() {
   useEffect(() => {
     setLeft(timer.minutes * 60);
     setRunning(false);
-    setCue(timer.cue);
+    setCue(translate(locale, `sk.${timer.kind}.u`));
     elapsedRef.current = 0;
     startedAt.current = null;
     ambient.pause();
-  }, [timer]);
+  }, [timer, locale]);
 
   useEffect(() => {
     if (!running) return;
@@ -906,13 +953,13 @@ function TimerScreen() {
       });
     }, 1000);
     const cueId = window.setInterval(() => {
-      setCue(CUES[Math.floor(Math.random() * CUES.length)]);
+      setCue(translate(locale, CUE_KEYS[Math.floor(Math.random() * CUE_KEYS.length)]));
     }, 20000);
     return () => {
       window.clearInterval(id);
       window.clearInterval(cueId);
     };
-  }, [running]);
+  }, [running, locale]);
 
   useEffect(() => {
     if (left !== 0 || !startedAt.current) return;
@@ -987,7 +1034,7 @@ function TimerScreen() {
           <ChevronLeft size={18} />
         </IconBtn>
         <div className="text-center">
-          <p className="text-sm font-semibold">Focus Session</p>
+          <p className="text-sm font-semibold">{t("timer.focus")}</p>
         </div>
         <IconBtn onClick={() => setMuted((m) => !m)}>
           {muted ? <VolumeX size={18} /> : <Volume2 size={18} />}
@@ -995,7 +1042,7 @@ function TimerScreen() {
       </div>
       <div className="mt-3 flex justify-center">
         <span className="rounded-full bg-card/70 px-3 py-1 text-xs font-medium text-ink/70">
-          {timer.title}
+          {t(`sk.${timer.kind}.t`) === `sk.${timer.kind}.t` ? timer.title : t(`sk.${timer.kind}.t`)}
         </span>
       </div>
 
@@ -1020,7 +1067,7 @@ function TimerScreen() {
         <p className="mt-1 font-semibold tabular-nums tracking-tight text-ink" style={{ fontSize: 64, lineHeight: 1 }}>
           {mm}:{ss}
         </p>
-        <p className="text-sm text-muted">Time remaining</p>
+        <p className="text-sm text-muted">{t("timer.remaining")}</p>
       </div>
 
       <div className="mx-5 mt-4 rounded-[24px] bg-card/80 p-4">
@@ -1029,8 +1076,8 @@ function TimerScreen() {
             <Wind size={18} />
           </div>
           <div>
-            <p className="font-semibold">Let your shoulders drop.</p>
-            <p className="text-sm text-muted">Find a rhythm that feels easy.</p>
+            <p className="font-semibold">{t("cue.2")}</p>
+            <p className="text-sm text-muted">{t("cue.3")}</p>
           </div>
         </div>
         <div className="mt-3 h-1 overflow-hidden rounded-full bg-sand">
@@ -1044,15 +1091,15 @@ function TimerScreen() {
           className="flex h-14 flex-1 items-center justify-center gap-2 rounded-full bg-btn font-semibold text-btnfg"
         >
           {running ? <Pause size={18} /> : <Play size={18} />}
-          {running ? "Pause" : startedAt.current ? "Resume" : "Begin"}
+          {running ? t("timer.pause") : startedAt.current ? t("timer.resume") : t("timer.begin")}
         </button>
         <button onClick={endEarly} className="h-14 flex-1 rounded-full bg-card font-semibold ring-1 ring-black/5">
-          End session
+          {t("timer.endSession")}
         </button>
       </div>
 
       <div className="mx-5 mt-3">
-        <p className="mb-2 text-xs font-semibold uppercase tracking-wider text-muted">Choose a sound</p>
+        <p className="mb-2 text-xs font-semibold uppercase tracking-wider text-muted">{t("timer.choose")}</p>
         <div className="grid grid-cols-3 gap-2">
           {SOUND_SCENES.map((sc) => {
             const active = scene === sc.id;
@@ -1064,8 +1111,8 @@ function TimerScreen() {
                 className={`rounded-[22px] bg-gradient-to-br ${sc.wash} p-2.5 text-left ring-2 ${active ? "ring-ink" : "ring-transparent"}`}
               >
                 <sc.icon size={16} />
-                <p className="mt-1 text-[11px] font-semibold leading-tight">{sc.name}</p>
-                <p className="text-[9px] leading-snug text-ink/60">{sc.hint}</p>
+                <p className="mt-1 text-[11px] font-semibold leading-tight">{t(`scene.${sc.id}`)}</p>
+                <p className="text-[9px] leading-snug text-ink/60">{t(`scene.${sc.id}H`)}</p>
               </button>
             );
           })}
@@ -1076,7 +1123,7 @@ function TimerScreen() {
         onClick={() => setMixer((v) => !v)}
         className="mt-3 text-center text-sm font-medium text-ink/70"
       >
-        {mixer ? "Hide fine mix" : "Fine mix"}
+        {mixer ? t("timer.hideFine") : t("timer.fine")}
       </button>
 
       <AnimatePresence>
@@ -1088,7 +1135,7 @@ function TimerScreen() {
             className="mx-5 mb-6 mt-3 rounded-[24px] bg-card/90 p-4"
           >
             <p className="mb-3 text-xs text-muted">
-              {running ? "Blend tracks on top of your scene." : "Press Begin to hear sound. Pause stops every track."}
+              {running ? t("timer.blend") : t("timer.press")}
             </p>
             {SOUNDS.map((s) => {
               const on = (vols[s.id] ?? 0) > 0.05;
@@ -1122,7 +1169,7 @@ function TimerScreen() {
               }}
               className="mt-1 flex w-full items-center justify-center gap-1 text-xs text-muted"
             >
-              <SkipForward size={12} /> Skip remaining (counts full session)
+              <SkipForward size={12} /> {t("timer.skip")}
             </button>
           </motion.div>
         )}
@@ -1131,13 +1178,196 @@ function TimerScreen() {
   );
 }
 
-function SettingsSheet({ open, onClose }: { open: boolean; onClose: () => void }) {
+function ReminderEngine() {
+  const remindersOn = useStore((s) => s.reminders);
+  const quiet = useStore((s) => s.quietHours);
+  const items = useStore((s) => s.activityReminders);
+  const locale = useStore((s) => s.locale);
+  const lastKey = useRef("");
+
+  useEffect(() => {
+    const tick = () => {
+      if (!remindersOn) return;
+      const now = new Date();
+      const h = now.getHours();
+      if (quiet && (h >= 22 || h < 7)) return;
+      const time = `${String(h).padStart(2, "0")}:${String(now.getMinutes()).padStart(2, "0")}`;
+      const day = now.getDay();
+      const stamp = `${localISODate()}-${time}`;
+      if (lastKey.current === stamp) return;
+      const due = items.filter(
+        (r) => r.enabled && r.time === time && (r.days.length === 0 || r.days.includes(day))
+      );
+      if (!due.length) return;
+      lastKey.current = stamp;
+      const title = translate(locale, "rem.notifyTitle");
+      due.forEach((r) => {
+        if (typeof Notification !== "undefined" && Notification.permission === "granted") {
+          try {
+            new Notification(title, { body: r.title });
+          } catch {
+            /* ignore */
+          }
+        }
+      });
+    };
+    tick();
+    const id = window.setInterval(tick, 15000);
+    return () => window.clearInterval(id);
+  }, [remindersOn, quiet, items, locale]);
+
+  return null;
+}
+
+function ReminderSheet({ open, onClose }: { open: boolean; onClose: () => void }) {
+  const t = useT();
+  const items = useStore((s) => s.activityReminders);
+  const addReminder = useStore((s) => s.addReminder);
+  const toggleReminderItem = useStore((s) => s.toggleReminderItem);
+  const removeReminder = useStore((s) => s.removeReminder);
+  const [title, setTitle] = useState("");
+  const [time, setTime] = useState("09:00");
+  const [days, setDays] = useState<number[]>([1, 2, 3, 4, 5]);
+  const [perm, setPerm] = useState(
+    typeof Notification === "undefined" ? "denied" : Notification.permission
+  );
+
+  if (!open) return null;
+
+  const toggleDay = (d: number) => {
+    setDays((cur) => (cur.includes(d) ? cur.filter((x) => x !== d) : [...cur, d].sort()));
+  };
+
+  const save = async () => {
+    const name = title.trim();
+    if (!name) return;
+    addReminder({ title: name, time, days: days.length ? days : [0, 1, 2, 3, 4, 5, 6] });
+    setTitle("");
+    if (typeof Notification !== "undefined" && Notification.permission === "default") {
+      const next = await Notification.requestPermission();
+      setPerm(next);
+    }
+  };
+
+  const askPerm = async () => {
+    if (typeof Notification === "undefined") return;
+    const next = await Notification.requestPermission();
+    setPerm(next);
+  };
+
+  return (
+    <div className="absolute inset-0 z-40 bg-black/20 p-4 pt-12" onClick={onClose}>
+      <motion.div
+        initial={{ y: 30, opacity: 0 }}
+        animate={{ y: 0, opacity: 1 }}
+        onClick={(e) => e.stopPropagation()}
+        className="max-h-[88%] overflow-y-auto rounded-[28px] bg-card p-5 shadow-card"
+      >
+        <div className="mb-3 flex items-center justify-between">
+          <div>
+            <p className="text-lg font-semibold">{t("rem.h1")}</p>
+            <p className="text-xs text-muted">{t("rem.sub")}</p>
+          </div>
+          <Clock size={18} />
+        </div>
+        {perm !== "granted" && typeof Notification !== "undefined" && (
+          <button
+            type="button"
+            onClick={askPerm}
+            className="mb-3 w-full rounded-2xl bg-mist px-3 py-2 text-left text-xs text-muted"
+          >
+            {t("rem.perm")}
+          </button>
+        )}
+        {items.length === 0 && <p className="mb-3 text-sm text-muted">{t("rem.empty")}</p>}
+        <div className="space-y-2">
+          {items.map((r) => (
+            <div key={r.id} className="flex items-center gap-2 rounded-2xl bg-mist px-3 py-2">
+              <button
+                type="button"
+                onClick={() => toggleReminderItem(r.id)}
+                className={`h-7 w-12 rounded-full p-0.5 ${r.enabled ? "bg-butter" : "bg-[#E6E0D6]"}`}
+              >
+                <span className={`block h-6 w-6 rounded-full bg-card shadow ${r.enabled ? "ml-5" : ""}`} />
+              </button>
+              <div className="min-w-0 flex-1">
+                <p className="truncate text-sm font-semibold">{r.title}</p>
+                <p className="text-[11px] text-muted">
+                  {r.time} ·{" "}
+                  {r.days.length === 7 || r.days.length === 0
+                    ? t("rem.every")
+                    : r.days.map((d) => t(`rem.day${d}`)).join(" ")}
+                </p>
+              </div>
+              <button type="button" onClick={() => removeReminder(r.id)} className="grid h-8 w-8 place-items-center text-muted">
+                <Trash2 size={14} />
+              </button>
+            </div>
+          ))}
+        </div>
+        <p className="mt-4 text-sm font-semibold">{t("rem.add")}</p>
+        <input
+          value={title}
+          onChange={(e) => setTitle(e.target.value)}
+          placeholder={t("rem.titlePh")}
+          className="mt-2 h-11 w-full rounded-xl bg-mist px-3 text-sm outline-none"
+        />
+        <div className="mt-2 flex items-center gap-3">
+          <label className="text-xs text-muted">{t("rem.time")}</label>
+          <input
+            type="time"
+            value={time}
+            onChange={(e) => setTime(e.target.value)}
+            className="h-10 flex-1 rounded-xl bg-mist px-3 text-sm outline-none"
+          />
+        </div>
+        <p className="mt-3 text-xs text-muted">{t("rem.days")}</p>
+        <div className="mt-1 flex flex-wrap gap-1.5">
+          {[0, 1, 2, 3, 4, 5, 6].map((d) => (
+            <button
+              key={d}
+              type="button"
+              onClick={() => toggleDay(d)}
+              className={`h-8 rounded-full px-2.5 text-[11px] font-semibold ${
+                days.includes(d) ? "bg-btn text-btnfg" : "bg-mist"
+              }`}
+            >
+              {t(`rem.day${d}`)}
+            </button>
+          ))}
+        </div>
+        <button
+          type="button"
+          onClick={save}
+          disabled={!title.trim()}
+          className="mt-4 h-11 w-full rounded-full bg-btn text-sm font-semibold text-btnfg disabled:opacity-40"
+        >
+          {t("rem.save")}
+        </button>
+      </motion.div>
+    </div>
+  );
+}
+
+function SettingsSheet({
+  open,
+  onClose,
+  onOpenReminders
+}: {
+  open: boolean;
+  onClose: () => void;
+  onOpenReminders: () => void;
+}) {
+  const t = useT();
+  const locale = useStore((s) => s.locale);
+  const setLocale = useStore((s) => s.setLocale);
   const reminders = useStore((s) => s.reminders);
   const quietHours = useStore((s) => s.quietHours);
   const nightMode = useStore((s) => s.nightMode);
   const toggleReminders = useStore((s) => s.toggleReminders);
   const toggleQuietHours = useStore((s) => s.toggleQuietHours);
   const toggleNightMode = useStore((s) => s.toggleNightMode);
+  const reminderCount = useStore((s) => s.activityReminders.length);
 
   if (!open) return null;
   return (
@@ -1150,35 +1380,65 @@ function SettingsSheet({ open, onClose }: { open: boolean; onClose: () => void }
       >
         <div className="mb-4 flex items-center justify-between">
           <div>
-            <p className="text-lg font-semibold">Settings</p>
-            <p className="text-xs text-muted">Make LumooZ work for your rhythm.</p>
+            <p className="text-lg font-semibold">{t("settings.h1")}</p>
+            <p className="text-xs text-muted">{t("settings.sub")}</p>
           </div>
           <Settings size={18} />
         </div>
+        <div className="flex items-center gap-3 border-t border-sand py-3">
+          <Sparkles size={18} className="text-muted" />
+          <div className="flex-1">
+            <p className="text-sm font-semibold">{t("lang.label")}</p>
+            <p className="text-xs text-muted">{t("lang.sub")}</p>
+            <div className="mt-2 flex gap-2">
+              {(["en", "id"] as const).map((code) => (
+                <button
+                  key={code}
+                  type="button"
+                  onClick={() => setLocale(code)}
+                  className={`h-8 rounded-full px-3 text-xs font-semibold ${
+                    locale === code ? "bg-btn text-btnfg" : "bg-mist"
+                  }`}
+                >
+                  {t(code === "en" ? "lang.en" : "lang.id")}
+                </button>
+              ))}
+            </div>
+          </div>
+        </div>
+        <div className="flex items-center gap-3 border-t border-sand py-3">
+          <Bell size={18} className="text-muted" />
+          <button type="button" onClick={onOpenReminders} className="flex-1 text-left">
+            <p className="text-sm font-semibold">{t("settings.reminders")}</p>
+            <p className="text-xs text-muted">
+              {t("settings.remindersSub")}
+              {reminderCount ? ` · ${reminderCount}` : ""}
+            </p>
+          </button>
+          <button
+            onClick={toggleReminders}
+            className={`h-7 w-12 rounded-full p-0.5 ${reminders ? "bg-butter" : "bg-[#E6E0D6]"}`}
+          >
+            <span className={`block h-6 w-6 rounded-full bg-card shadow ${reminders ? "ml-5" : ""}`} />
+          </button>
+        </div>
         {[
           {
-            title: "Reminders",
-            sub: "Gentle nudges, brighter days",
-            on: reminders,
-            toggle: toggleReminders,
-            icon: Bell
-          },
-          {
-            title: "Quiet hours",
-            sub: "10:00 PM – 7:00 AM",
+            title: t("settings.quiet"),
+            sub: t("settings.quietSub"),
             on: quietHours,
             toggle: toggleQuietHours,
             icon: CloudRain
           },
           {
-            title: "Night mode",
-            sub: nightMode ? "Soft dark, easier on the eyes" : "Daylight pastels",
+            title: t("settings.night"),
+            sub: nightMode ? t("settings.nightOn") : t("settings.nightOff"),
             on: nightMode,
             toggle: toggleNightMode,
             icon: nightMode ? Sun : Moon
           }
         ].map((row) => (
-          <div key={row.title} className="flex items-center gap-3 border-t border-sand py-3 first:border-t-0">
+          <div key={row.title} className="flex items-center gap-3 border-t border-sand py-3">
             <row.icon size={18} className="text-muted" />
             <div className="flex-1">
               <p className="text-sm font-semibold">{row.title}</p>
@@ -1195,15 +1455,15 @@ function SettingsSheet({ open, onClose }: { open: boolean; onClose: () => void }
         <div className="flex items-center gap-3 border-t border-sand py-3">
           <Leaf size={18} className="text-muted" />
           <div className="flex-1">
-            <p className="text-sm font-semibold">Focus areas</p>
-            <p className="text-xs text-muted">Mind, Move, Rest, Mood</p>
+            <p className="text-sm font-semibold">{t("settings.areas")}</p>
+            <p className="text-xs text-muted">{t("settings.areasSub")}</p>
           </div>
         </div>
         <div className="flex items-center gap-3 border-t border-sand py-3">
           <Sparkles size={18} className="text-muted" />
           <div className="flex-1">
-            <p className="text-sm font-semibold">Appearance</p>
-            <p className="text-xs text-muted">{nightMode ? "Night" : "Daylight"}</p>
+            <p className="text-sm font-semibold">{t("settings.appear")}</p>
+            <p className="text-xs text-muted">{nightMode ? t("settings.nightWord") : t("settings.dayWord")}</p>
           </div>
         </div>
       </motion.div>
@@ -1212,16 +1472,17 @@ function SettingsSheet({ open, onClose }: { open: boolean; onClose: () => void }
 }
 
 function BottomNav() {
+  const t = useT();
   const tab = useStore((s) => s.tab);
   const setTab = useStore((s) => s.setTab);
   const prepareTimer = useStore((s) => s.prepareTimer);
   const [compact, setCompact] = useState(false);
   const items: { id: Tab; label: string; icon: typeof Home }[] = [
-    { id: "home", label: "Home", icon: Home },
-    { id: "explore", label: "Explore", icon: Compass },
-    { id: "timer", label: "Timer", icon: Play },
-    { id: "insights", label: "Insights", icon: BarChart3 },
-    { id: "profile", label: "You", icon: User }
+    { id: "home", label: t("nav.home"), icon: Home },
+    { id: "explore", label: t("nav.explore"), icon: Compass },
+    { id: "timer", label: t("nav.timer"), icon: Play },
+    { id: "insights", label: t("nav.insights"), icon: BarChart3 },
+    { id: "profile", label: t("nav.you"), icon: User }
   ];
 
   useEffect(() => {
@@ -1240,8 +1501,8 @@ function BottomNav() {
     prepareTimer({
       minutes: 25,
       kind: "deep",
-      title: "Deep work",
-      cue: "Find a rhythm that feels easy."
+      title: t("sk.deep.t"),
+      cue: t("sk.deep.u")
     });
 
   const spring = { type: "spring" as const, stiffness: 380, damping: 28, mass: 0.8 };
@@ -1338,6 +1599,7 @@ export default function LumoozApp() {
   const tab = useStore((s) => s.tab);
   const hydrateDone = useStore((s) => s.hydrateDone);
   const [settings, setSettings] = useState(false);
+  const [remindersOpen, setRemindersOpen] = useState(false);
 
   useEffect(() => {
     const finish = () => useStore.setState({ hydrateDone: true });
@@ -1382,7 +1644,16 @@ export default function LumoozApp() {
             </motion.div>
           </AnimatePresence>
           {tab !== "timer" && <BottomNav />}
-          <SettingsSheet open={settings} onClose={() => setSettings(false)} />
+          <SettingsSheet
+            open={settings}
+            onClose={() => setSettings(false)}
+            onOpenReminders={() => {
+              setSettings(false);
+              setRemindersOpen(true);
+            }}
+          />
+          <ReminderSheet open={remindersOpen} onClose={() => setRemindersOpen(false)} />
+          <ReminderEngine />
         </>
       )}
     </Phone>

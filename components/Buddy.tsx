@@ -59,6 +59,12 @@ export default function Buddy({
   const pieces = LAYER_ORDER.filter((a) => worn.includes(a));
   const rosy = worn.includes("blush");
   const legendary = worn.includes("cape") || worn.includes("scarf");
+  const rare =
+    !legendary &&
+    (worn.includes("flower") ||
+      worn.includes("glasses") ||
+      worn.includes("headphones") ||
+      worn.includes("star"));
 
   const onTap = (e: MouseEvent | KeyboardEvent) => {
     if (!interactive) return;
@@ -90,6 +96,7 @@ export default function Buddy({
         style={{ background: buddy.accent, filter: "blur(6px)" }}
       />
       {legendary && <div className="legend-aura z-[0]" aria-hidden />}
+      {rare && <div className="rare-aura z-[0]" aria-hidden />}
       <img
         src={`/fitted/${key}/_base.png?v=${ASSET}`}
         alt={buddy.name}

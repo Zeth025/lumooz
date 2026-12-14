@@ -5,6 +5,7 @@ import { persist } from "zustand/middleware";
 import type { AccessoryId, BuddyId } from "@/lib/buddies";
 import { ACCESSORIES } from "@/lib/buddies";
 import { localISODate, yesterdayISO } from "@/lib/sessions";
+import type { Locale } from "@/lib/i18n";
 
 export type SessionRecord = {
   id: string;
@@ -16,6 +17,14 @@ export type SessionRecord = {
 };
 
 export type Tab = "home" | "explore" | "timer" | "insights" | "profile";
+
+export type ActivityReminder = {
+  id: string;
+  title: string;
+  time: string;
+  days: number[];
+  enabled: boolean;
+};
 
 type TimerConfig = {
   minutes: number;
@@ -38,6 +47,8 @@ type State = {
   reminders: boolean;
   quietHours: boolean;
   nightMode: boolean;
+  locale: Locale;
+  activityReminders: ActivityReminder[];
   tab: Tab;
   timer: TimerConfig;
   hydrateDone: boolean;
@@ -54,8 +65,14 @@ type State = {
   toggleQuietHours: () => void;
   toggleNightMode: () => void;
   setNightMode: (night: boolean) => void;
+  setLocale: (locale: Locale) => void;
+  addReminder: (item: Omit<ActivityReminder, "id" | "enabled">) => void;
+  toggleReminderItem: (id: string) => void;
+  removeReminder: (id: string) => void;
   resetData: () => void;
 };
+
+const START_POINTS = 200;
 
 const defaults = {
   hasOnboarded: false,
@@ -64,13 +81,15 @@ const defaults = {
   totalFocusMinutes: 0,
   currentStreak: 0,
   lastSessionDate: null as string | null,
-  focusPoints: 2000,
+  focusPoints: START_POINTS,
   sessions: [] as SessionRecord[],
   owned: [] as AccessoryId[],
   equipped: [] as AccessoryId[],
   reminders: true,
   quietHours: true,
   nightMode: false,
+  locale: "en" as Locale,
+  activityReminders: [] as ActivityReminder[],
   tab: "home" as Tab,
   timer: {
     minutes: 25,
@@ -91,7 +110,7 @@ export const useStore = create<State>()(
           name: name.trim() || "Friend",
           avatarId,
           tab: "home",
-          focusPoints: Math.max(get().focusPoints, 2000)
+          focusPoints: START_POINTS
         }),
       updateAvatar: (avatarId) => set({ avatarId }),
       setName: (name) => set({ name }),
@@ -150,6 +169,22 @@ export const useStore = create<State>()(
       toggleQuietHours: () => set({ quietHours: !get().quietHours }),
       toggleNightMode: () => set({ nightMode: !get().nightMode }),
       setNightMode: (nightMode) => set({ nightMode }),
+      setLocale: (locale) => set({ locale }),
+      addReminder: (item) =>
+        set({
+          activityReminders: [
+            ...get().activityReminders,
+            { ...item, id: `${Date.now()}`, enabled: true }
+          ]
+        }),
+      toggleReminderItem: (id) =>
+        set({
+          activityReminders: get().activityReminders.map((r) =>
+            r.id === id ? { ...r, enabled: !r.enabled } : r
+          )
+        }),
+      removeReminder: (id) =>
+        set({ activityReminders: get().activityReminders.filter((r) => r.id !== id) }),
       resetData: () => set({ ...defaults, hydrateDone: true })
     }),
     {
@@ -159,7 +194,9 @@ export const useStore = create<State>()(
         return {
           ...current,
           ...p,
-          focusPoints: Math.max(p.focusPoints ?? 0, 2000)
+          locale: p.locale === "id" || p.locale === "en" ? p.locale : "en",
+          activityReminders: Array.isArray(p.activityReminders) ? p.activityReminders : [],
+          focusPoints: typeof p.focusPoints === "number" ? p.focusPoints : START_POINTS
         };
       },
       partialize: (s) => ({
@@ -175,13 +212,12 @@ export const useStore = create<State>()(
         equipped: s.equipped,
         reminders: s.reminders,
         quietHours: s.quietHours,
-        nightMode: s.nightMode
+        nightMode: s.nightMode,
+        locale: s.locale,
+        activityReminders: s.activityReminders
       }),
-      onRehydrateStorage: () => (state) => {
-        useStore.setState({
-          hydrateDone: true,
-          focusPoints: Math.max(state?.focusPoints ?? 0, 2000)
-        });
+      onRehydrateStorage: () => () => {
+        useStore.setState({ hydrateDone: true });
       }
     }
   )
