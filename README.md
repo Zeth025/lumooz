@@ -12,11 +12,11 @@ All data stays on the device (Zustand + localStorage). No account. No tracking.
 
 **Web:** [lumooz.vercel.app](https://lumooz.vercel.app)
 
-**Android:** grab `LumooZ-1.0.0.apk` from [Releases](https://github.com/Zeth025/lumooz/releases/latest). It is a standalone WebView app (not Chrome, not a TWA). Sideload it:
+**Android:** grab `LumooZ-1.0.0.apk` from [Releases](https://github.com/Zeth025/lumooz/releases/latest). It is a standalone WebView app (not Chrome, not a TWA), about 29 MB (buddy art + ambient audio + scene FX). Sideload it:
 
-1. Download the APK on your phone.
-2. Open the file.
-3. Allow install from that source if Android asks.
+1. On your phone, download the APK with **Chrome**.
+2. Open the file from the download notification or the Files app.
+3. If Android says it is blocked, tap **Settings**, turn on **Allow from this source**, then open the APK again and tap **Install**.
 
 Or in Chrome: open the web app → menu → **Install app**.
 
